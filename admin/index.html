@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Attitude Travel · Admin agenție</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css">
+<style>
+  :root{
+    --paper:#F6F4F5; --ink:#2A1420; --ink-2:#6B5560; --ink-3:#7A6470; --line:rgba(42,20,32,.12);
+    --brand:#E31C79; --brand-deep:#B5105D; --brand-soft:#FDE8F1;
+    --ok:#1E8E5A; --ok-soft:#DDF3E8; --warn:#B26A00; --warn-soft:#FFF0D2; --bad:#C0243A; --bad-soft:#FBE3E6; --info:#1F6F86; --info-soft:#E1F1F5;
+    --display:'Bricolage Grotesque Variable','Bricolage Grotesque',system-ui,sans-serif; --body:'Figtree Variable','Figtree',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5}
+  h1,h2,h3{font-family:var(--display); margin:0; letter-spacing:-.01em}
+  button{font:inherit; cursor:pointer}
+  .app{display:grid; grid-template-columns:240px 1fr; min-height:100vh}
+  aside{background:#fff; border-right:1px solid var(--line); padding:20px 14px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:4px}
+  aside .brand{display:flex; align-items:center; gap:10px; padding:2px 10px 18px; font-family:var(--display); font-weight:700; font-size:1.15rem; color:var(--brand)}
+  aside .brand i{width:34px; height:34px; border-radius:10px; background:var(--brand); display:block}
+  aside .brand small{display:block; font:600 .72rem var(--body); color:var(--ink-2); letter-spacing:.06em; text-transform:uppercase}
+  aside a{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px; color:var(--ink); text-decoration:none; font-weight:600}
+  aside a:hover{background:var(--paper)}
+  aside a[aria-current="page"]{background:var(--brand-soft); color:var(--brand-deep)}
+  .badge{background:var(--brand); color:#fff; border-radius:999px; font-size:.74rem; min-width:22px; height:22px; line-height:22px; text-align:center; padding:0 6px}
+  aside .sp{flex:1}
+  aside .me{font-size:.82rem; color:var(--ink-2); padding:10px 12px; border-top:1px solid var(--line)}
+  aside .me b{color:var(--ink)}
+  main{padding:26px 32px 60px; max-width:1260px; width:100%}
+  .top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:18px}
+  .top h1{font-size:1.8rem} .top p{margin:4px 0 0; color:var(--ink-2)}
+  .demo{display:inline-block; font-size:.78rem; font-weight:700; background:var(--warn-soft); color:var(--warn); padding:3px 10px; border-radius:999px}
+  .btn{border:1px solid var(--ink-3); background:#fff; color:var(--ink); border-radius:10px; padding:9px 16px; font-weight:700}
+  .btn.p{background:var(--brand); border-color:var(--brand); color:#fff}
+  .btn.s{padding:6px 12px; font-size:.86rem}
+  .card{background:#fff; border-radius:16px; padding:18px 20px; box-shadow:0 4px 18px rgba(42,20,32,.07)}
+  .card h3{font-size:1.08rem; margin-bottom:12px}
+  .pill{display:inline-block; padding:2px 10px; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap}
+  .pill.ok{background:var(--ok-soft); color:var(--ok)} .pill.warn{background:var(--warn-soft); color:var(--warn)} .pill.bad{background:var(--bad-soft); color:var(--bad)} .pill.n{background:#ECE7E9; color:var(--ink-2)} .pill.inf{background:var(--info-soft); color:var(--info)} .pill.b{background:var(--brand-soft); color:var(--brand-deep)}
+  .split{display:grid; grid-template-columns:minmax(320px,1fr) 1.3fr; gap:16px; align-items:start}
+  .list{display:grid; gap:0}
+  .item{display:grid; gap:2px; padding:12px 14px; border-bottom:1px solid var(--line); cursor:pointer; border-left:4px solid transparent}
+  .item:last-child{border-bottom:0}
+  .item:hover{background:var(--paper)}
+  .item[aria-selected="true"]{background:var(--brand-soft); border-left-color:var(--brand)}
+  .item .r1{display:flex; justify-content:space-between; gap:8px; font-weight:700}
+  .item .r2{color:var(--ink-2); font-size:.88rem}
+  .item.unread .r1 b::before{content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--brand); margin-right:8px}
+  .filters{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+  .filters button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 13px; font-weight:600; color:var(--ink-2)}
+  .filters button[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+  dl.kv{display:grid; grid-template-columns:150px 1fr; gap:8px 14px; margin:0 0 14px}
+  dl.kv dt{color:var(--ink-2); font-size:.88rem} dl.kv dd{margin:0; font-weight:600}
+  .steps{display:flex; gap:4px; margin:6px 0 16px; flex-wrap:wrap}
+  .steps span{flex:1; min-width:90px; text-align:center; padding:6px 4px; border-radius:8px; background:#ECE7E9; color:var(--ink-2); font-size:.78rem; font-weight:700}
+  .steps span.done{background:var(--ok-soft); color:var(--ok)} .steps span.cur{background:var(--brand); color:#fff}
+  .acts{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px}
+  .note{background:var(--warn-soft); color:#6b4300; border-radius:12px; padding:10px 14px; font-size:.88rem; margin:12px 0}
+  .info{background:var(--info-soft); color:#0b4a58; border-radius:12px; padding:10px 14px; font-size:.88rem; margin:12px 0}
+  textarea,input,select{font:inherit; color:var(--ink)}
+  .field{display:grid; gap:5px; margin-bottom:14px}
+  .field label{font-weight:700; font-size:.88rem}
+  .field input,.field select,.field textarea{height:42px; border:1px solid var(--ink-3); border-radius:10px; padding:0 12px; background:#fff; width:100%}
+  .field textarea{height:84px; padding:10px 12px}
+  .field small{color:var(--ink-2)}
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:0 18px}
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .sw{display:flex; align-items:center; gap:10px; margin:8px 0} .sw input{width:18px; height:18px; accent-color:var(--brand)}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid var(--line)}
+  .tabs button{border:0; background:none; padding:10px 14px; font-weight:700; color:var(--ink-2); border-bottom:3px solid transparent}
+  .tabs button[aria-selected="true"]{color:var(--ink); border-color:var(--brand)}
+  table{width:100%; border-collapse:collapse}
+  th{text-align:left; font-size:.76rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-2); padding:8px 10px; border-bottom:1px solid var(--line)}
+  td{padding:11px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  .timer{font-family:var(--display); font-size:1.4rem; font-weight:700}
+  .vote{display:grid; grid-template-columns:150px 1fr 40px; gap:10px; align-items:center; margin:8px 0; font-size:.9rem}
+  .vote div{height:10px; background:#ECE7E9; border-radius:5px; overflow:hidden} .vote div i{display:block; height:100%; background:var(--brand)}
+  .toast{position:fixed; right:24px; bottom:24px; background:var(--ink); color:#fff; padding:12px 18px; border-radius:12px; opacity:0; transform:translateY(10px); transition:.25s; pointer-events:none; z-index:9}
+  .toast.on{opacity:1; transform:none}
+  [hidden]{display:none!important}
+  .tbl{overflow-x:auto}
+  @media (max-width:980px){ .app{grid-template-columns:1fr} aside{position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; border-right:0; border-bottom:1px solid var(--line)} aside .sp,aside .me{display:none} main{padding:18px 14px 50px} .split,.cols{grid-template-columns:1fr} dl.kv{grid-template-columns:120px 1fr} }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><i></i><div>Attitude Travel<small>Admin agenție</small></div></div>
+    <a href="#/cereri" data-nav="cereri"><span>Cereri</span><span class="badge" id="bReq">0</span></a>
+    <a href="#/notificari" data-nav="notificari"><span>Notificări</span><span class="badge" id="bNot">0</span></a>
+    <a href="#/grupuri" data-nav="grupuri"><span>Vacanțe de grup</span></a>
+    <a href="#/oferte" data-nav="oferte"><span>Oferte speciale</span></a>
+    <a href="#/setari" data-nav="setari"><span>Setări</span></a>
+    <div class="sp"></div>
+    <div class="me"><b>Agent principal</b><br>Date de schiță · propulsat de Globio</div>
+  </aside>
+
+  <main>
+    <!-- CERERI -->
+    <section id="v-cereri" hidden>
+      <div class="top"><div><h1>Cereri de la turiști</h1><p>Ce au cerut turiștii pe pagina agenției. <span class="demo">date de exemplu</span></p></div></div>
+      <div class="filters" id="rf"></div>
+      <div class="split">
+        <div class="card" style="padding:6px 0"><div class="list" id="rlist"></div></div>
+        <div class="card" id="rdet"></div>
+      </div>
+    </section>
+
+    <!-- NOTIFICĂRI -->
+    <section id="v-notificari" hidden>
+      <div class="top"><div><h1>Notificări</h1><p>Primești același lucru și pe WhatsApp, dacă ai conectat numărul agenției.</p></div><button class="btn" id="readAll">Marchează totul citit</button></div>
+      <div class="card" style="padding:6px 0"><div class="list" id="nlist"></div></div>
+    </section>
+
+    <!-- GRUPURI -->
+    <section id="v-grupuri" hidden>
+      <div class="top"><div><h1>Vacanțe de grup</h1><p>Prieteni care pleacă împreună, fiecare cu camera și prețul lui.</p></div></div>
+      <div class="cols">
+        <div class="card" style="margin-bottom:16px">
+          <div class="row" style="justify-content:space-between"><h3 style="margin:0">Mihai și prietenii · Creta</h3><span class="pill b">vot deschis</span></div>
+          <p style="color:var(--ink-2);margin:6px 0 12px">Inițiator: Mihai. Decide el hotelul după vot.</p>
+          <div class="vote"><span>Aegean Pearl Resort</span><div><i style="width:60%"></i></div><b>3</b></div>
+          <div class="vote"><span>Minoan Sun Beach</span><div><i style="width:40%"></i></div><b>2</b></div>
+          <div class="vote"><span>Olive Bay Hotel</span><div><i style="width:0"></i></div><b>0</b></div>
+          <table style="margin-top:10px"><thead><tr><th>Participant</th><th>Cameră</th><th>Preț</th><th>Documente</th></tr></thead><tbody>
+            <tr><td>Mihai</td><td>dublă</td><td>€860</td><td><span class="pill ok">validate</span></td></tr>
+            <tr><td>Andrei</td><td>dublă</td><td>€860</td><td><span class="pill ok">validate</span></td></tr>
+            <tr><td>Cristina</td><td>single</td><td>€1.020</td><td><span class="pill warn">lipsesc</span></td></tr>
+          </tbody></table>
+          <div class="info">Documentele se citesc cu OCR, cu acordul turistului, iar imaginile nu se salvează. Vezi doar datele validate de el.</div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Rezervare ținută</h3>
+          <div class="timer">18 h 24 min</div><p style="color:var(--ink-2);margin:2px 0 12px">până la expirare · Radu T., Maldive</p>
+          <div class="acts"><button class="btn p s" data-toast="Schiță: agentul confirmă manual la operator">Am rezervat la operator</button><button class="btn s" data-toast="Schiță: prelungire ținere cameră">Prelungește</button></div>
+          <div class="note">Platforma nu rezervă singură. „Rezervă” de pe pagina turistului doar te notifică, iar rezervarea o faci tu.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OFERTE SPECIALE -->
+    <section id="v-oferte" hidden>
+      <div class="top"><div><h1>Oferte speciale</h1><p>Apar în banda de pe pagina turistului. Le introduci tu, nu vin automat.</p></div><button class="btn p" data-toast="Schiță: aici se adaugă o ofertă nouă">+ Ofertă nouă</button></div>
+      <div class="card tbl"><table><thead><tr><th>Ofertă</th><th>Destinație</th><th>Preț de la</th><th>Valabilă până</th><th>Pe pagină</th></tr></thead><tbody id="offers"></tbody></table></div>
+    </section>
+
+    <!-- SETĂRI -->
+    <section id="v-setari" hidden>
+      <div class="top"><div><h1>Setări</h1><p>Contul agenției Attitude Travel.</p></div><button class="btn p" data-toast="Schiță: modificările nu se salvează încă">Salvează</button></div>
+      <div class="tabs" id="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-t="s1">Furnizori și credențiale</button>
+        <button role="tab" aria-selected="false" data-t="s2">Reguli de ordonare</button>
+        <button role="tab" aria-selected="false" data-t="s3">WhatsApp</button>
+        <button role="tab" aria-selected="false" data-t="s4">Brand</button>
+        <button role="tab" aria-selected="false" data-t="s5">Echipă</button>
+      </div>
+      <div id="s1">
+        <div class="info">Aici îți pui <b>propriile</b> date de acces la operatori. Parola se salvează criptat și nu se mai afișează.</div>
+        <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Cristian Tur (Sphinx)</h3><span class="pill ok">conectat</span></div>
+          <div class="cols" style="margin-top:14px">
+            <div class="field"><label>Utilizator</label><input value="attitude-api"></div>
+            <div class="field"><label>Parolă / cheie API</label><div class="row"><input type="password" value="••••••••••••" disabled style="flex:1"><button class="btn" data-toast="Introduci o valoare nouă; cea veche nu se poate citi">Schimbă</button></div></div>
+          </div>
+          <div class="row"><button class="btn" id="test">Testează conexiunea</button><span id="testr" style="color:var(--ink-2)"></span></div>
+        </div>
+      </div>
+      <div id="s2" hidden>
+        <div class="card" style="max-width:720px">
+          <div class="field"><label>Ordonare implicită a hotelurilor</label><select><option>Recomandate de mine</option><option>Preț crescător</option><option>Comision mai mare</option><option>Recenzii</option></select></div>
+          <div class="sw"><input type="checkbox" checked id="o1"><label for="o1">Hotelurile recomandate de mine apar primele</label></div>
+          <div class="sw"><input type="checkbox" checked id="o2"><label for="o2">Numele operatorului se arată după alegerea hotelului și a camerelor</label></div>
+          <div class="sw"><input type="checkbox" id="o3"><label for="o3">Ascunde ofertele fără comision</label></div>
+          <div class="field" style="margin-top:12px"><label>Rezervare ținută (ore)</label><input type="number" value="24"></div>
+        </div>
+      </div>
+      <div id="s3" hidden>
+        <div class="card" style="max-width:720px">
+          <div class="row" style="justify-content:space-between"><h3 style="margin:0">WhatsApp Business</h3><span class="pill bad">neconectat</span></div>
+          <p style="color:var(--ink-2)">Conversațiile sunt ale tale și ale clientului. Platforma doar transmite mesajele.</p>
+          <div class="field"><label>Numărul agenției</label><input placeholder="+40 …"></div>
+          <div class="field"><label>Mesaj de întâmpinare</label><textarea>Bună! Sunt agent Attitude Travel. Am primit cererea ta și revin cu variante.</textarea></div>
+          <div class="note">Mesajele-șablon se taxează de Meta, per mesaj. Răspunsurile în 24 de ore de la mesajul clientului sunt gratuite.</div>
+          <button class="btn p" data-toast="Conectarea se face printr-un flux Meta, în pasul următor">Conectează WhatsApp</button>
+        </div>
+      </div>
+      <div id="s4" hidden>
+        <div class="card" style="max-width:720px">
+          <div class="field"><label>Nume afișat</label><input value="Attitude Travel"></div>
+          <div class="field"><label>Culoare principală</label><input value="#E31C79" style="max-width:160px"></div>
+          <div class="field"><label>Domeniul paginii turistului</label><input value="rezervari.attitudetravel.ro"><small>Subdomeniul îl îndreaptă agenția către serverul platformei, din setările DNS.</small></div>
+          <button class="btn" data-toast="Încărcarea logo-ului vine odată cu backend-ul">Încarcă logo</button>
+        </div>
+      </div>
+      <div id="s5" hidden>
+        <div class="card tbl"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Agenți</h3><button class="btn s" data-toast="Schiță: invitație prin email">+ Invită agent</button></div>
+          <table><thead><tr><th>Nume</th><th>Rol</th><th>Notificări</th></tr></thead><tbody>
+            <tr><td>Agent principal</td><td><span class="pill b">administrator</span></td><td>email + WhatsApp</td></tr>
+            <tr><td>Agent 2 (exemplu)</td><td><span class="pill n">agent</span></td><td>email</td></tr></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  var toastEl = $('#toast'), tt;
+  function toast(m){ toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(function(){ toastEl.classList.remove('on'); }, 2600); }
+
+  var STAGES = ['nouă','în lucru','ofertă trimisă','de confirmat','rezervată'];
+  var REQ = [
+    {n:'Ana M.', d:'Hurghada, Egipt', w:'12–19 iul 2027', p:'2 adulți', b:'1000–2000 €', f:'All Inclusive, Piscină exterioară, Spa', h:'Coral Sands Resort & Aqua Park', c:'Google', s:0, t:'acum 12 min', u:1},
+    {n:'Ioana P.', d:'Antalya, Turcia', w:'2–9 aug 2027', p:'2 adulți, 1 copil (6 ani)', b:'Peste 2000 €', f:'Ultra All Inclusive, Piscină pentru copii, Mini club', h:'Lara Crown Resort', c:'email', s:2, t:'ieri', u:0},
+    {n:'Radu T.', d:'Maldive', w:'10–20 sep 2027', p:'2 adulți', b:'Peste 2000 €', f:'Plajă privată, Spa', h:'Atoll Dream Resort', c:'Google', s:3, t:'acum 2 zile', u:1},
+    {n:'Mihai și prietenii', d:'Creta, Grecia', w:'grup · 3 camere', p:'3 adulți', b:'500–1000 €', f:'Prima linie la mare', h:'în vot', c:'Google', s:1, t:'acum 3 zile', u:0},
+    {n:'Elena S.', d:'Litoralul bulgăresc', w:'18–25 iun 2027', p:'2 adulți, 2 copii', b:'Sub 500 €', f:'All Inclusive, Loc de joacă pentru copii', h:'Albena Family Resort', c:'email', s:4, t:'săptămâna trecută', u:0}
+  ];
+  var NOT = [
+    ['Cerere nouă de la Ana M. · Hurghada','acum 12 minute',1],
+    ['Rezervare de confirmat: Radu T. · Maldive (ținută 18 h)','acum 2 ore',1],
+    ['Votul grupului Mihai și prietenii s-a închis: Aegean Pearl Resort','ieri',0],
+    ['Prețul a scăzut cu 6% la o ofertă urmărită (Antalya, Lara Crown Resort)','ieri',0],
+    ['WhatsApp nu e conectat: nu primești notificări pe telefon','acum 3 zile',0]
+  ];
+  var OFF = [
+    ['Marea Roșie · all inclusive','Egipt','449 €','31 ian 2027',true],
+    ['Creta · mic dejun','Grecia','389 €','28 feb 2027',true],
+    ['Riviera Turcă · ultra all inclusive','Turcia','520 €','15 mar 2027',true],
+    ['Maldive · demipensiune','Maldive','2.650 €','—',false]
+  ];
+  var cur = 0, flt = -1;
+
+  function counts(){
+    $('#bReq').textContent = REQ.filter(function(r){ return r.u; }).length;
+    $('#bNot').textContent = NOT.filter(function(n){ return n[2]; }).length;
+  }
+  function drawFilters(){
+    var box = $('#rf'); box.innerHTML = '';
+    [['Toate', -1]].concat(STAGES.map(function(x, i){ return [x, i]; })).forEach(function(f){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = f[0]; b.setAttribute('aria-pressed', flt === f[1] ? 'true' : 'false');
+      b.onclick = function(){ flt = f[1]; drawFilters(); drawList(); }; box.appendChild(b);
+    });
+  }
+  function drawList(){
+    var box = $('#rlist'); box.innerHTML = '';
+    REQ.forEach(function(r, i){
+      if(flt > -1 && r.s !== flt) return;
+      var d = document.createElement('div'); d.className = 'item' + (r.u ? ' unread' : ''); d.tabIndex = 0; d.setAttribute('aria-selected', i === cur ? 'true' : 'false');
+      d.innerHTML = '<div class="r1"><b>' + esc(r.n) + '</b><span class="pill ' + (r.s === 0 ? 'b' : r.s === 3 ? 'warn' : r.s === 4 ? 'ok' : 'inf') + '">' + STAGES[r.s] + '</span></div><div class="r2">' + esc(r.d) + ' · ' + esc(r.w) + ' · ' + r.t + '</div>';
+      function pick(){ cur = i; r.u = 0; counts(); drawList(); drawDetail(); }
+      d.onclick = pick; d.onkeydown = function(e){ if(e.key === 'Enter') pick(); }; box.appendChild(d);
+    });
+    if(!box.children.length) box.innerHTML = '<div style="padding:20px;color:var(--ink-2)">Nicio cerere în această stare.</div>';
+  }
+  function drawDetail(){
+    var r = REQ[cur], box = $('#rdet');
+    var steps = STAGES.map(function(x, i){ return '<span class="' + (i < r.s ? 'done' : i === r.s ? 'cur' : '') + '">' + x + '</span>'; }).join('');
+    box.innerHTML = '<div class="row" style="justify-content:space-between"><h3 style="margin:0">' + esc(r.n) + '</h3><span class="pill n">cont ' + r.c + '</span></div>' +
+      '<div class="steps">' + steps + '</div>' +
+      '<dl class="kv"><dt>Destinație</dt><dd>' + esc(r.d) + '</dd><dt>Perioadă</dt><dd>' + esc(r.w) + '</dd><dt>Persoane</dt><dd>' + esc(r.p) + '</dd><dt>Buget</dt><dd>' + esc(r.b) + '</dd><dt>Hotel ales</dt><dd>' + esc(r.h) + '</dd><dt>Preferințe</dt><dd>' + esc(r.f) + '</dd></dl>' +
+      '<div class="field"><label>Notă internă</label><textarea placeholder="Vizibilă doar agenților"></textarea></div>' +
+      '<div class="acts"><button class="btn p" data-toast="Schiță: deschide conversația WhatsApp cu turistul">Scrie pe WhatsApp</button><button class="btn" id="adv">Mută la „' + (STAGES[r.s + 1] || 'rezervată') + '”</button><button class="btn" data-toast="Schiță: trimite oferta pe email">Trimite oferta</button></div>' +
+      (r.s === 3 ? '<div class="note">Turistul a apăsat „Rezervă”. Platforma nu a rezervat nimic: rezervarea o faci tu la operator.</div>' : '');
+    $$('[data-toast]', box).forEach(function(b){ b.onclick = function(){ toast(b.dataset.toast); }; });
+    $('#adv', box).onclick = function(){ if(r.s < 4){ r.s++; drawList(); drawDetail(); toast('Stare actualizată (schiță)'); } };
+  }
+  function drawNot(){
+    var box = $('#nlist'); box.innerHTML = '';
+    NOT.forEach(function(n){
+      var d = document.createElement('div'); d.className = 'item' + (n[2] ? ' unread' : '');
+      d.innerHTML = '<div class="r1"><b>' + esc(n[0]) + '</b></div><div class="r2">' + n[1] + '</div>'; d.onclick = function(){ n[2] = 0; counts(); drawNot(); }; box.appendChild(d);
+    });
+  }
+  $('#readAll').onclick = function(){ NOT.forEach(function(n){ n[2] = 0; }); counts(); drawNot(); };
+  $('#offers').innerHTML = OFF.map(function(o){ return '<tr><td><b>' + esc(o[0]) + '</b></td><td>' + o[1] + '</td><td>' + o[2] + '</td><td>' + o[3] + '</td><td><span class="pill ' + (o[4] ? 'ok' : 'n') + '">' + (o[4] ? 'activă' : 'ascunsă') + '</span></td></tr>'; }).join('');
+
+  var tabs = $$('#tabs button');
+  tabs.forEach(function(b){ b.onclick = function(){ tabs.forEach(function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); $('#' + x.dataset.t).hidden = x !== b; }); }; });
+  $('#test').onclick = function(){ var r = $('#testr'); r.textContent = 'Se testează…'; setTimeout(function(){ r.textContent = 'Simulare: conexiune reușită'; }, 700); };
+  $$('[data-toast]').forEach(function(b){ b.addEventListener('click', function(){ toast(b.dataset.toast); }); });
+
+  function route(){
+    var k = (location.hash || '#/cereri').replace('#/', '');
+    if(['cereri','notificari','grupuri','oferte','setari'].indexOf(k) < 0) k = 'cereri';
+    ['cereri','notificari','grupuri','oferte','setari'].forEach(function(v){ $('#v-' + v).hidden = v !== k; });
+    $$('aside a').forEach(function(a){ a.setAttribute('aria-current', a.dataset.nav === k ? 'page' : 'false'); });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  counts(); drawFilters(); drawList(); drawDetail(); drawNot(); route();
+})();
+</script>
+</body>
+</html>

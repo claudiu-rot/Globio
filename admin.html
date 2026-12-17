@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tavio Admin</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css">
+<style>
+  :root{
+    --paper:#F2F7F6; --white:#fff; --ink:#0E3440; --ink-2:#4A6770; --ink-3:#58727A; --line:rgba(14,52,64,.12);
+    --magenta:#E31C79; --magenta-deep:#B5105D; --magenta-soft:#FDE8F1; --lagoon:#2A8EA2; --sand:#F1DFBC;
+    --ok:#1E8E5A; --ok-soft:#DDF3E8; --warn:#B26A00; --warn-soft:#FFF0D2; --bad:#C0243A; --bad-soft:#FBE3E6;
+    --display:'Bricolage Grotesque Variable','Bricolage Grotesque',system-ui,sans-serif; --body:'Figtree Variable','Figtree',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5}
+  h1,h2,h3{font-family:var(--display); margin:0; letter-spacing:-.01em}
+  button{font:inherit; cursor:pointer}
+  .app{display:grid; grid-template-columns:240px 1fr; min-height:100vh}
+  aside{background:var(--ink); color:#fff; padding:22px 14px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:4px}
+  aside .brand{font-family:var(--display); font-weight:700; font-size:1.3rem; padding:4px 12px 18px}
+  aside .brand small{display:block; font:500 .74rem var(--body); opacity:.6; letter-spacing:.06em; text-transform:uppercase}
+  aside a{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; color:#cfe0e4; text-decoration:none; font-weight:600}
+  aside a:hover{background:rgba(255,255,255,.08)}
+  aside a[aria-current="page"]{background:#fff; color:var(--ink)}
+  aside .sp{flex:1}
+  aside .me{font-size:.84rem; opacity:.75; padding:10px 12px; border-top:1px solid rgba(255,255,255,.14)}
+  main{padding:28px 34px 60px; max-width:1240px; width:100%}
+  .top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:22px}
+  .top h1{font-size:1.9rem}
+  .top p{margin:4px 0 0; color:var(--ink-2)}
+  .demo{display:inline-block; font-size:.78rem; font-weight:700; background:var(--warn-soft); color:var(--warn); padding:3px 10px; border-radius:999px}
+  .btn{border:1px solid var(--ink-3); background:#fff; color:var(--ink); border-radius:10px; padding:9px 16px; font-weight:700}
+  .btn.p{background:var(--magenta); border-color:var(--magenta); color:#fff}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px}
+  .card{background:#fff; border-radius:16px; padding:18px 20px; box-shadow:0 4px 18px rgba(14,52,64,.07)}
+  .kpi small{color:var(--ink-2); font-weight:600}
+  .kpi b{display:block; font-family:var(--display); font-size:2rem; line-height:1.15; margin:4px 0 2px}
+  .kpi span{font-size:.84rem; color:var(--ok); font-weight:600}
+  .kpi span.n{color:var(--ink-2)}
+  .grid2{display:grid; grid-template-columns:1.6fr 1fr; gap:14px; margin-bottom:14px}
+  .card h3{font-size:1.1rem; margin-bottom:12px}
+  .bars{display:flex; align-items:flex-end; gap:4px; height:150px; padding-top:8px}
+  .bars i{flex:1; background:var(--lagoon); border-radius:4px 4px 0 0; min-height:3px; opacity:.85}
+  .bars i:last-child{background:var(--magenta)}
+  .axis{display:flex; justify-content:space-between; font-size:.76rem; color:var(--ink-2); margin-top:6px}
+  .status{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+  .status li{display:flex; align-items:center; gap:10px}
+  .dot{width:10px; height:10px; border-radius:50%; flex:none}
+  .dot.ok{background:var(--ok)} .dot.warn{background:#E8A400} .dot.bad{background:var(--bad)}
+  .status small{display:block; color:var(--ink-2); font-size:.8rem}
+  table{width:100%; border-collapse:collapse}
+  th{text-align:left; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-2); padding:8px 10px; border-bottom:1px solid var(--line)}
+  td{padding:11px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tr.click{cursor:pointer} tr.click:hover td{background:var(--paper)}
+  .pill{display:inline-block; padding:2px 10px; border-radius:999px; font-size:.8rem; font-weight:700}
+  .pill.ok{background:var(--ok-soft); color:var(--ok)} .pill.warn{background:var(--warn-soft); color:var(--warn)} .pill.bad{background:var(--bad-soft); color:var(--bad)} .pill.n{background:#E8EEEE; color:var(--ink-2)}
+  .hbar{display:grid; grid-template-columns:110px 1fr 44px; align-items:center; gap:10px; margin:8px 0; font-size:.9rem}
+  .hbar div{height:10px; background:#E8EEEE; border-radius:5px; overflow:hidden} .hbar div i{display:block; height:100%; background:var(--magenta); border-radius:5px}
+  .hbar span:last-child{text-align:right; color:var(--ink-2)}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid var(--line)}
+  .tabs button{border:0; background:none; padding:10px 14px; font-weight:700; color:var(--ink-2); border-bottom:3px solid transparent}
+  .tabs button[aria-selected="true"]{color:var(--ink); border-color:var(--magenta)}
+  .field{display:grid; gap:5px; margin-bottom:14px}
+  .field label{font-weight:700; font-size:.88rem}
+  .field input,.field select,.field textarea{height:42px; border:1px solid var(--ink-3); border-radius:10px; padding:0 12px; font:inherit; background:#fff; color:var(--ink); width:100%}
+  .field textarea{height:88px; padding:10px 12px}
+  .field small{color:var(--ink-2)}
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:0 18px}
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .sw{display:flex; align-items:center; gap:10px; margin:8px 0}
+  .sw input{width:18px; height:18px; accent-color:var(--magenta)}
+  .rank{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+  .rank li{display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--paper); border-radius:10px}
+  .rank li b{flex:1}
+  .rank button{border:1px solid var(--line); background:#fff; border-radius:8px; width:32px; height:32px}
+  .note{background:var(--warn-soft); color:#6b4300; border-radius:12px; padding:10px 14px; font-size:.88rem; margin:12px 0}
+  .info{background:#E4F2F5; color:#0b4a58; border-radius:12px; padding:10px 14px; font-size:.88rem; margin:12px 0}
+  .swatch{width:42px; height:42px; border-radius:10px; border:1px solid var(--line)}
+  .toast{position:fixed; right:24px; bottom:24px; background:var(--ink); color:#fff; padding:12px 18px; border-radius:12px; opacity:0; transform:translateY(10px); transition:.25s; pointer-events:none; z-index:9}
+  .toast.on{opacity:1; transform:none}
+  .crumb{font-size:.88rem; color:var(--ink-2); margin-bottom:8px} .crumb a{color:var(--magenta-deep); font-weight:700; text-decoration:none}
+  .newag{border:2px dashed var(--ink-3); background:transparent; color:var(--ink-2); border-radius:16px; padding:22px; width:100%; font-weight:700}
+  [hidden]{display:none!important}
+  @media (max-width:980px){ .app{grid-template-columns:1fr} aside{position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center} aside .sp,aside .me{display:none} main{padding:20px 16px 50px} .kpis{grid-template-columns:1fr 1fr} .grid2,.cols{grid-template-columns:1fr} .tbl{overflow-x:auto} }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">Tavio<small>Admin platformă</small></div>
+    <a href="#/" data-nav="home">Panou general</a>
+    <a href="#/agentii" data-nav="agentii">Agenții</a>
+    <a href="#/furnizori" data-nav="furnizori">Furnizori</a>
+    <div class="sp"></div>
+    <div class="me">Clau · administrator platformă<br>Date de schiță</div>
+  </aside>
+
+  <main>
+    <!-- 1. PANOU GENERAL -->
+    <section id="v-home" hidden>
+      <div class="top"><div><h1>Panou general</h1><p>Ultimele 30 de zile, toate agențiile. <span class="demo">date de exemplu</span></p></div></div>
+      <div class="kpis">
+        <div class="card kpi"><small>Agenții active</small><b>1</b><span class="n">Attitude Travel</span></div>
+        <div class="card kpi"><small>Cereri de la turiști</small><b>48</b><span>+12 față de luna trecută</span></div>
+        <div class="card kpi"><small>Căutări de hoteluri</small><b>1.320</b><span>+8%</span></div>
+        <div class="card kpi"><small>Rezervări de confirmat</small><b>3</b><span class="n" style="color:var(--warn)">așteaptă agentul</span></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Căutări pe zi</h3><div class="bars" id="bars"></div><div class="axis"><span>acum 30 de zile</span><span>azi</span></div></div>
+        <div class="card"><h3>Starea conexiunilor</h3>
+          <ul class="status">
+            <li><span class="dot ok"></span><div>Sphinx · Cristian Tur<small>răspuns 340 ms · IP fix activ</small></div></li>
+            <li><span class="dot warn"></span><div>Coadă de actualizare prețuri<small>14 în așteptare, limită respectată</small></div></li>
+            <li><span class="dot bad"></span><div>WhatsApp Business<small>neconectat pentru Attitude</small></div></li>
+            <li><span class="dot ok"></span><div>Autentificare Google<small>funcționează</small></div></li>
+            <li><span class="dot ok"></span><div>Email (magic link)<small>funcționează</small></div></li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card tbl"><h3>Cereri recente</h3>
+          <table><thead><tr><th>Turist</th><th>Destinație</th><th>Perioadă</th><th>Stare</th></tr></thead><tbody id="recent"></tbody></table>
+        </div>
+        <div class="card"><h3>Destinații căutate</h3><div id="top"></div></div>
+      </div>
+    </section>
+
+    <!-- 2. LISTA DE AGENȚII -->
+    <section id="v-agentii" hidden>
+      <div class="top"><div><h1>Agenții</h1><p>Clienții platformei. Click pe o agenție ca să-i deschizi pagina de setări.</p></div><button class="btn p" data-toast="Adăugarea de agenții se face după ce stabilim onboarding-ul">+ Agenție nouă</button></div>
+      <div class="card tbl">
+        <table>
+          <thead><tr><th>Agenție</th><th>Stare</th><th>Abonament</th><th>Cereri (30 z)</th><th>Căutări (30 z)</th><th>Furnizori</th><th>WhatsApp</th></tr></thead>
+          <tbody>
+            <tr class="click" tabindex="0" data-go="#/agentie/attitude">
+              <td><b>Attitude Travel</b><br><small style="color:var(--ink-2)">attitudetravel.ro · Brașov</small></td>
+              <td><span class="pill ok">activă</span></td><td>Start (pilot)</td><td>48</td><td>1.320</td><td>1 conectat</td><td><span class="pill bad">neconectat</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:14px"><button class="newag" data-toast="Aici apare formularul de onboarding">+ Adaugă a doua agenție</button></p>
+    </section>
+
+    <!-- 3. PAGINA AGENȚIEI -->
+    <section id="v-agentie" hidden>
+      <div class="crumb"><a href="#/agentii">Agenții</a> / Attitude Travel</div>
+      <div class="top"><div><h1>Attitude Travel</h1><p><span class="pill ok">activă</span> · client din noiembrie 2026 · contact: agent principal</p></div>
+        <div class="row"><a class="btn" href="index.html" target="_blank" style="text-decoration:none">Vezi pagina turistului ↗</a><button class="btn p" id="save">Salvează modificările</button></div></div>
+
+      <div class="tabs" role="tablist" id="tabs">
+        <button role="tab" aria-selected="true" data-t="t1">Prezentare</button>
+        <button role="tab" aria-selected="false" data-t="t2">Furnizori și credențiale</button>
+        <button role="tab" aria-selected="false" data-t="t3">Reguli de ordonare</button>
+        <button role="tab" aria-selected="false" data-t="t4">WhatsApp</button>
+        <button role="tab" aria-selected="false" data-t="t5">Brand și pagină</button>
+        <button role="tab" aria-selected="false" data-t="t6">Abonament</button>
+      </div>
+
+      <div id="t1">
+        <div class="kpis">
+          <div class="card kpi"><small>Cereri (30 z)</small><b>48</b><span>12 noi azi</span></div>
+          <div class="card kpi"><small>Turiști cu cont</small><b>31</b><span class="n">Google 24 · email 7</span></div>
+          <div class="card kpi"><small>Oferte urmărite</small><b>9</b><span class="n">cu grafic de preț</span></div>
+          <div class="card kpi"><small>Vacanțe de grup</small><b>2</b><span class="n">1 cu vot deschis</span></div>
+        </div>
+        <div class="card tbl"><h3>Clienți și cereri</h3>
+          <table><thead><tr><th>Turist</th><th>Destinație</th><th>Persoane</th><th>Buget</th><th>Stare</th></tr></thead><tbody id="clients"></tbody></table>
+        </div>
+      </div>
+
+      <div id="t2" hidden>
+        <div class="info">Fiecare agenție folosește <b>propriile</b> credențiale la furnizori. Parolele se salvează criptat și nu se afișează niciodată după salvare.</div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="row" style="justify-content:space-between"><h3 style="margin:0">Cristian Tur · MementoHub Sphinx</h3><span class="pill ok">conectat</span></div>
+          <div class="cols" style="margin-top:14px">
+            <div class="field"><label>Utilizator API</label><input value="attitude-api" autocomplete="off"></div>
+            <div class="field"><label>Parolă / cheie API</label><div class="row"><input type="password" value="••••••••••••" disabled style="flex:1"><button class="btn" data-toast="Aici se introduce o valoare nouă; cea veche nu se poate citi">Schimbă</button></div></div>
+            <div class="field"><label>IP fix de ieșire</label><input value="—  (se completează după alegerea serverului)" disabled><small>Sphinx cere IP fix; îl comunicăm furnizorului.</small></div>
+            <div class="field"><label>Limită de cereri</label><input value="conform contractului Sphinx" disabled><small>Coada de actualizare respectă limita furnizorului.</small></div>
+          </div>
+          <div class="row"><button class="btn" id="test">Testează conexiunea</button><span id="testr" style="color:var(--ink-2)"></span></div>
+        </div>
+        <div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Alți operatori</h3><button class="btn" data-toast="Fiecare operator nou are propriul adaptor">+ Adaugă furnizor</button></div>
+          <p style="color:var(--ink-2);margin:10px 0 0">Niciun alt furnizor conectat. Un operator nou înseamnă un adaptor care aduce ofertele în același format intern.</p></div>
+      </div>
+
+      <div id="t3" hidden>
+        <div class="cols">
+          <div class="card"><h3>Ordinea operatorilor în rezultate</h3>
+            <p style="color:var(--ink-2);margin-top:-4px">Când același hotel apare la mai mulți operatori, apare mai sus cel cu prioritate mai mare.</p>
+            <ol class="rank" id="rank"></ol></div>
+          <div class="card"><h3>Criterii de ordonare</h3>
+            <div class="field"><label>Ordonare implicită</label><select><option>Recomandate de agent</option><option>Preț crescător</option><option>Comision mai mare</option><option>Recenzii</option></select></div>
+            <div class="sw"><input type="checkbox" checked id="s1"><label for="s1">Hotelurile recomandate de agent apar primele</label></div>
+            <div class="sw"><input type="checkbox" checked id="s2"><label for="s2">Arată turistului numele operatorului doar după alegerea hotelului și a camerelor</label></div>
+            <div class="sw"><input type="checkbox" id="s3"><label for="s3">Ascunde ofertele fără comision</label></div>
+            <div class="field" style="margin-top:12px"><label>Rezervare ținută (ore)</label><input type="number" value="24" min="1" max="72"><small>Cât timp ține agentul o cameră în așteptarea confirmării grupului.</small></div>
+          </div>
+        </div>
+        <div class="note">Platforma nu rezervă nimic singură: butonul „Rezervă” doar notifică agentul, care face rezervarea.</div>
+      </div>
+
+      <div id="t4" hidden>
+        <div class="card" style="max-width:720px">
+          <div class="row" style="justify-content:space-between"><h3 style="margin:0">WhatsApp Business</h3><span class="pill bad">neconectat</span></div>
+          <p style="color:var(--ink-2)">Conversațiile aparțin agenției și clientului, nu platformei. Platforma doar transmite mesajele.</p>
+          <div class="field"><label>Număr WhatsApp al agenției</label><input placeholder="+40 …"></div>
+          <div class="field"><label>Mesaj de întâmpinare</label><textarea>Bună! Sunt agent Attitude Travel. Am primit cererea ta și revin cu variante.</textarea></div>
+          <div class="sw"><input type="checkbox" checked id="w1"><label for="w1">Trimite agentului o notificare la fiecare cerere nouă</label></div>
+          <div class="sw"><input type="checkbox" id="w2"><label for="w2">Permite turistului să continue conversația pe WhatsApp</label></div>
+          <div class="note">Mesajele-șablon trimise de agenție se taxează de Meta, per mesaj. Răspunsurile în 24 de ore de la mesajul clientului sunt gratuite. Tarifele exacte se verifică înainte de lansare.</div>
+          <button class="btn p" data-toast="Conectarea WhatsApp Business se face printr-un flux Meta, în pasul următor">Conectează WhatsApp</button>
+        </div>
+      </div>
+
+      <div id="t5" hidden>
+        <div class="cols">
+          <div class="card"><h3>Brand</h3>
+            <div class="field"><label>Nume afișat</label><input value="Attitude Travel"></div>
+            <div class="field"><label>Culoare principală</label><div class="row"><span class="swatch" style="background:#E31C79"></span><input value="#E31C79" style="max-width:140px"></div></div>
+            <div class="field"><label>Logo</label><div class="row"><button class="btn" data-toast="Încărcarea logo-ului vine odată cu backend-ul">Încarcă logo</button><small>sigla actuală a rămas din schiță</small></div></div>
+            <div class="field"><label>Domeniu</label><input value="attitudetravel.ro"></div>
+          </div>
+          <div class="card"><h3>Pagina turistului</h3>
+            <div class="sw"><input type="checkbox" checked id="p1"><label for="p1">Banda cu locuri</label></div>
+            <div class="sw"><input type="checkbox" checked id="p2"><label for="p2">Banda cu oferte speciale (le introduce agentul)</label></div>
+            <div class="sw"><input type="checkbox" checked id="p3"><label for="p3">Secțiunea „Destinații și hoteluri”</label></div>
+            <div class="sw"><input type="checkbox" checked id="p4"><label for="p4">Conectare cu Google</label></div>
+            <div class="sw"><input type="checkbox" id="p5"><label for="p5">Conectare cu Facebook</label></div>
+            <p><a class="btn" href="index.html" target="_blank" style="text-decoration:none;display:inline-block">Previzualizează pagina ↗</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="t6" hidden>
+        <div class="cols">
+          <div class="card"><h3>Plan curent</h3>
+            <div class="field"><label>Plan</label><select><option>Start (pilot)</option><option>Pro</option><option>Rețea de agenții</option></select></div>
+            <div class="field"><label>Limite</label><input value="agenți: 3 · cereri/lună: nelimitat · căutări live: cu coadă" disabled></div>
+            <div class="field"><label>Facturare</label><select><option>Lunar</option><option>Anual</option></select></div>
+            <small>Prețurile se stabilesc separat; nu sunt definite în schiță.</small>
+          </div>
+          <div class="card"><h3>Consum</h3>
+            <div class="hbar"><span>Căutări live</span><div><i style="width:46%"></i></div><span>46%</span></div>
+            <div class="hbar"><span>Cereri</span><div><i style="width:18%"></i></div><span>18%</span></div>
+            <div class="hbar"><span>OCR documente</span><div><i style="width:6%"></i></div><span>6%</span></div>
+            <p style="color:var(--ink-2)">Agentul AI se taxează separat, în funcție de utilizare.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FURNIZORI (placeholder) -->
+    <section id="v-furnizori" hidden>
+      <div class="top"><div><h1>Furnizori</h1><p>Operatorii conectați la platformă, cu adaptorul lor.</p></div></div>
+      <div class="card tbl"><table><thead><tr><th>Operator</th><th>Adaptor</th><th>Agenții conectate</th><th>Stare</th></tr></thead>
+        <tbody><tr><td><b>Cristian Tur</b><br><small style="color:var(--ink-2)">MementoHub Sphinx</small></td><td>sphinx v1</td><td>1</td><td><span class="pill ok">activ</span></td></tr></tbody></table></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var toastEl = $('#toast'), tt;
+  function toast(m){ toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(function(){ toastEl.classList.remove('on'); }, 2600); }
+
+  // date de exemplu
+  var days = [12,18,15,22,30,28,25,34,41,38,33,29,44,52,47,39,36,48,55,61,58,43,40,50,57,64,59,46,53,68];
+  var mx = Math.max.apply(null, days);
+  $('#bars').innerHTML = days.map(function(v){ return '<i style="height:' + Math.round(v / mx * 100) + '%" title="' + v + ' căutări"></i>'; }).join('');
+  var REQ = [
+    ['Ana M.','Hurghada, Egipt','12–19 iul, 2 adulți','1000–2000 €','nouă','warn'],
+    ['Mihai și prietenii','Creta, Grecia','grup · 3 camere','500–1000 €','vot deschis','n'],
+    ['Ioana P.','Antalya, Turcia','2 adulți, 1 copil','Peste 2000 €','ofertă trimisă','ok'],
+    ['Radu T.','Maldive','2 adulți','Peste 2000 €','de confirmat','warn'],
+    ['Elena S.','Litoral bulgăresc','2 adulți, 2 copii','Sub 500 €','ofertă trimisă','ok']
+  ];
+  $('#recent').innerHTML = REQ.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td><span class="pill ' + r[5] + '">' + r[4] + '</span></td></tr>'; }).join('');
+  $('#clients').innerHTML = REQ.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td><span class="pill ' + r[5] + '">' + r[4] + '</span></td></tr>'; }).join('');
+  var TOP = [['Hurghada',31],['Antalya',24],['Creta',19],['Maldive',12],['Zanzibar',8],['Dubai',6]];
+  $('#top').innerHTML = TOP.map(function(t){ return '<div class="hbar"><span>' + t[0] + '</span><div><i style="width:' + t[1] / 31 * 100 + '%"></i></div><span>' + t[1] + '%</span></div>'; }).join('');
+
+  // ordinea operatorilor
+  var ops = ['Cristian Tur (Sphinx)'];
+  function drawRank(){
+    $('#rank').innerHTML = '';
+    ops.forEach(function(o, i){
+      var li = document.createElement('li');
+      li.innerHTML = '<span>' + (i + 1) + '.</span><b></b><button type="button" aria-label="Mai sus">↑</button><button type="button" aria-label="Mai jos">↓</button>';
+      li.querySelector('b').textContent = o;
+      var bs = li.querySelectorAll('button');
+      bs[0].onclick = function(){ if(i){ ops.splice(i - 1, 0, ops.splice(i, 1)[0]); drawRank(); } };
+      bs[1].onclick = function(){ if(i < ops.length - 1){ ops.splice(i + 1, 0, ops.splice(i, 1)[0]); drawRank(); } };
+      $('#rank').appendChild(li);
+    });
+    var li2 = document.createElement('li'); li2.style.opacity = '.55'; li2.innerHTML = '<span>2.</span><b>Alt operator (neconectat)</b>'; $('#rank').appendChild(li2);
+  }
+  drawRank();
+
+  // taburi
+  var tabs = $$('#tabs button');
+  tabs.forEach(function(b){ b.addEventListener('click', function(){
+    tabs.forEach(function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); $('#' + x.dataset.t).hidden = x !== b; });
+  }); });
+  $('#test').addEventListener('click', function(){
+    var r = $('#testr'); r.textContent = 'Se testează…';
+    setTimeout(function(){ r.textContent = 'Simulare: conexiune reușită, 340 ms'; }, 700);
+  });
+  $('#save').addEventListener('click', function(){ toast('Schiță: modificările nu se salvează încă'); });
+  $$('[data-toast]').forEach(function(b){ b.addEventListener('click', function(){ toast(b.dataset.toast); }); });
+  $$('tr[data-go]').forEach(function(tr){
+    function go(){ location.hash = tr.dataset.go; }
+    tr.addEventListener('click', go); tr.addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
+  });
+
+  // rute
+  function route(){
+    var h = location.hash || '#/', k = 'home';
+    if(h.indexOf('#/agentie/') === 0) k = 'agentie'; else if(h === '#/agentii') k = 'agentii'; else if(h === '#/furnizori') k = 'furnizori';
+    ['home','agentii','agentie','furnizori'].forEach(function(v){ $('#v-' + v).hidden = v !== k; });
+    $$('aside a').forEach(function(a){ var n = a.dataset.nav; a.setAttribute('aria-current', (n === k || (k === 'agentie' && n === 'agentii')) ? 'page' : 'false'); });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route); route();
+})();
+</script>
+</body>
+</html>

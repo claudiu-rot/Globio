@@ -4,7 +4,6 @@ Platformă B2B2C pentru agenții de turism, cu agent AI, integrată cu API-ul Me
 
 ## Structură
 - `index.html` – pagina turistului (glob cu relief, benzi cu locuri și oferte, formular „Cere o ofertă”), brand „Attitude Travel”.
-- `relief-data.js` – textura de relief (opțională; fără ea pagina arată cu uscat plat).
 
 Pentru test local: deschide `index.html` în browser (are nevoie de internet pentru d3, hărți și fonturi).
 

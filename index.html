@@ -604,7 +604,7 @@
   var lon0 = reduce ? 24 : -40, tilt = 0.6, zoom = reduce ? 1 : 0.86, zoomT = 1, anim = null, flight = null;
   var arcP = 1, arcAnim = null, userTouched = false;
   var dragging = false, moved = 0, lx = 0, ly = 0, hover = null, pins = [];
-  var ptrs = {}, pinch = null, mapKey = '', lastT = 0;
+  var ptrs = {}, pinch = null, mapKey = '', lastT = 0, lastView = '', lastMove = 0;
   var FONT = '"Figtree Variable",Figtree,system-ui,sans-serif';
 
   var mapReady = false, proj = null, path = null, grat = null, data110 = null, data50 = null;
@@ -712,8 +712,12 @@
   }
 
   function drawMap(R, cx, cy){
-    var detail = (zoom >= 3 && data50) ? 50 : 110;
-    var key = [lon0.toFixed(3), tilt.toFixed(4), zoom.toFixed(3), Math.round(W), Math.round(H), dpr, mapReady ? 1 : 0, detail, relTex ? 1 : 0].join('|');
+    // cât timp vederea se mișcă desenăm simplu (110m, fără grilă); când s-a oprit, o dată detaliat (50m)
+    var now = performance.now(), view = lon0.toFixed(3) + tilt.toFixed(4) + zoom.toFixed(3);
+    if(view !== lastView){ lastView = view; lastMove = now; }
+    var moving = now - lastMove < 160;
+    var detail = (!moving && zoom >= 3 && data50) ? 50 : 110;
+    var key = [lon0.toFixed(3), tilt.toFixed(4), zoom.toFixed(3), Math.round(W), Math.round(H), dpr, mapReady ? 1 : 0, detail, moving ? 1 : 0, relTex ? 1 : 0].join('|');
     if(key === mapKey) return;
     mapKey = key;
     var c = mctx, g;
@@ -737,8 +741,9 @@
 
     if(mapReady){
       var data = detail === 50 ? data50 : data110;
-      proj.scale(R).translate([cx, cy]).rotate([-lon0, -tilt / D2R]);
-      if(zoom < 5){ c.lineWidth = 0.6; c.strokeStyle = 'rgba(255,255,255,.22)'; c.beginPath(); path(grat); c.stroke(); }
+      proj.scale(R).translate([cx, cy]).rotate([-lon0, -tilt / D2R])
+        .clipExtent([[-30, -30], [W + 30, H + 30]]).precision(moving ? 1.2 : 0.4);
+      if(zoom < 5 && !moving){ c.lineWidth = 0.6; c.strokeStyle = 'rgba(255,255,255,.22)'; c.beginPath(); path(grat); c.stroke(); }
       c.beginPath(); path(data.land);
       c.fillStyle = '#F3E2C0'; c.fill();
       if(relTex && zoom < 9){

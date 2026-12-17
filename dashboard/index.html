@@ -87,6 +87,13 @@
   .newag{border:2px dashed var(--ink-3); background:transparent; color:var(--ink-2); border-radius:16px; padding:22px; width:100%; font-weight:700}
   [hidden]{display:none!important}
   @media (max-width:980px){ .app{grid-template-columns:1fr} aside{position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center} aside .sp,aside .me{display:none} main{padding:20px 16px 50px} .kpis{grid-template-columns:1fr 1fr} .grid2,.cols{grid-template-columns:1fr} .tbl{overflow-x:auto} }
+  .res{display:inline-block; padding:2px 10px; border-radius:999px; font-size:.8rem; font-weight:700}
+  .res.ok{background:var(--ok-soft); color:var(--ok)} .res.bad{background:var(--bad-soft); color:var(--bad)} .res.n{background:#E8EEEE; color:var(--ink-2)} .res.run{background:var(--warn-soft); color:var(--warn)}
+  .fx{display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--line)} .fx:last-child{border-bottom:0}
+  .fx input{width:18px; height:18px; accent-color:var(--magenta); margin-top:3px; flex:none}
+  .fx small{display:block; color:var(--ink-2)}
+  .fx.done span{text-decoration:line-through; color:var(--ink-2)}
+  .btn.s{padding:5px 11px; font-size:.85rem}
 </style>
 </head>
 <body>
@@ -114,7 +121,7 @@
         <div class="card"><h3>Căutări pe zi</h3><div class="bars" id="bars"></div><div class="axis"><span>acum 30 de zile</span><span>azi</span></div></div>
         <div class="card"><h3>Starea conexiunilor</h3>
           <ul class="status">
-            <li><span class="dot ok"></span><div>Sphinx · Cristian Tur<small>răspuns 340 ms · IP fix activ</small></div></li>
+            <li><span class="dot warn"></span><div>Sphinx · Cristian Tur<small>mediu de test · 3 teste de corectat</small></div></li>
             <li><span class="dot warn"></span><div>Coadă de actualizare prețuri<small>14 în așteptare, limită respectată</small></div></li>
             <li><span class="dot bad"></span><div>WhatsApp Business<small>neconectat pentru Attitude</small></div></li>
             <li><span class="dot ok"></span><div>Autentificare Google<small>funcționează</small></div></li>
@@ -125,7 +132,7 @@
       <div class="grid2">
         <div class="card tbl"><h3>Agenții</h3>
           <table><thead><tr><th>Agenție</th><th>Ultima activitate</th><th>Sphinx</th><th>WhatsApp</th></tr></thead>
-          <tbody><tr class="click" tabindex="0" data-go="#/agentie/attitude"><td><b>Attitude Travel</b></td><td>acum 12 minute</td><td><span class="pill ok">ok</span></td><td><span class="pill bad">neconectat</span></td></tr></tbody></table>
+          <tbody><tr class="click" tabindex="0" data-go="#/agentie/attitude"><td><b>Attitude Travel</b></td><td>acum 12 minute</td><td><span class="pill warn">în testare</span></td><td><span class="pill bad">neconectat</span></td></tr></tbody></table>
         </div>
         <div class="card"><h3>Destinații căutate</h3><div id="top"></div></div>
       </div>
@@ -259,11 +266,75 @@
       </div>
     </section>
 
-    <!-- FURNIZORI (placeholder) -->
+    <!-- FURNIZORI -->
     <section id="v-furnizori" hidden>
-      <div class="top"><div><h1>Furnizori</h1><p>Operatorii conectați la platformă, cu adaptorul lor.</p></div></div>
-      <div class="card tbl"><table><thead><tr><th>Operator</th><th>Adaptor</th><th>Agenții conectate</th><th>Stare</th></tr></thead>
-        <tbody><tr><td><b>Cristian Tur</b><br><small style="color:var(--ink-2)">MementoHub Sphinx</small></td><td>sphinx v1</td><td>1</td><td><span class="pill ok">activ</span></td></tr></tbody></table></div>
+      <div class="top"><div><h1>Furnizori</h1><p>Operatorii conectați la platformă, fiecare cu adaptorul și zona lui de testare.</p></div><button class="btn p" id="addProv">+ Adaugă furnizor</button></div>
+      <div class="card tbl"><table><thead><tr><th>Operator</th><th>Adaptor</th><th>Mediu</th><th>Teste</th><th>Agenții</th><th>Stare</th></tr></thead>
+        <tbody id="provs"></tbody></table></div>
+      <div class="card" id="newProv" hidden style="margin-top:14px">
+        <h3>Furnizor nou</h3>
+        <div class="cols">
+          <div class="field"><label>Nume operator</label><input id="npName" placeholder="ex. Alt Tour Operator"></div>
+          <div class="field"><label>Tip de adaptor</label><select id="npType"><option>MementoHub Sphinx (REST)</option><option>API propriu (generic)</option><option>Fișier / feed XML</option></select></div>
+          <div class="field"><label>Adresă API de test</label><input placeholder="https://…"></div>
+          <div class="field"><label>Adresă API de producție</label><input placeholder="https://…"></div>
+          <div class="field"><label>Autentificare</label><select><option>Utilizator + parolă</option><option>Cheie API</option><option>OAuth</option></select></div>
+          <div class="field"><label>Limită de cereri pe minut</label><input type="number" placeholder="conform contractului"></div>
+        </div>
+        <div class="row"><button class="btn p" id="npSave">Adaugă și deschide zona de testare</button><button class="btn" id="npCancel">Renunță</button></div>
+        <p style="color:var(--ink-2);margin:10px 0 0">Un furnizor nou pornește mereu pe mediul de test. Trece în producție abia după ce toate testele reușesc.</p>
+      </div>
+    </section>
+
+    <!-- FURNIZOR: PARAMETRI + ZONĂ DE TESTARE -->
+    <section id="v-furnizor" hidden>
+      <div class="crumb"><a href="#/furnizori">Furnizori</a> / <span id="pName">Cristian Tur</span></div>
+      <div class="top"><div><h1 id="pTitle">Cristian Tur</h1><p><span class="pill warn" id="pEnv">mediu de test</span> · adaptor MementoHub Sphinx <span class="demo">teste simulate</span></p></div>
+        <div class="row"><button class="btn" id="runAll">Rulează toate testele</button><button class="btn p" id="promote" disabled>Treci în producție</button></div></div>
+      <div class="tabs" id="ptabs" role="tablist">
+        <button role="tab" aria-selected="true" data-t="p1">Zonă de testare</button>
+        <button role="tab" aria-selected="false" data-t="p2">Parametri</button>
+        <button role="tab" aria-selected="false" data-t="p3">Jurnal cereri</button>
+      </div>
+      <div id="p1">
+        <div class="grid2">
+          <div class="card tbl"><h3>Teste de conectare</h3>
+            <table><thead><tr><th>Test</th><th>Ce verifică</th><th>Ultima rulare</th><th>Rezultat</th><th></th></tr></thead><tbody id="tests"></tbody></table>
+            <div class="info" style="margin-top:14px">Lista e un exemplu. O completăm după ghidul de testare primit de la furnizor, iar fiecare test nou apare aici și pentru adaptoarele următoare.</div>
+          </div>
+          <div class="card"><h3>De corectat, din emailul furnizorului</h3>
+            <p style="color:var(--ink-2);margin:-4px 0 10px">Bifezi ce ai reparat. Testul legat se poate rula din nou.</p>
+            <div id="fixes"></div>
+            <div class="field" style="margin-top:12px"><label>Adaugă o observație</label><div class="row"><input id="fxIn" placeholder="ex. răspuns 400 la căutare live" style="flex:1"><button class="btn" id="fxAdd">Adaugă</button></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Raport de validare pentru furnizor</h3><div class="row"><button class="btn" id="repGen">Generează raportul</button><button class="btn" id="repDl" disabled>Descarcă .txt</button><button class="btn" id="repCp" disabled>Copiază emailul</button></div></div>
+          <p style="color:var(--ink-2);margin:8px 0 10px">Adună rezultatele testelor, corecturile făcute și jurnalul cererilor, într-un email gata de trimis furnizorului, ca să valideze integrarea.</p>
+          <pre id="rep" hidden style="margin:0; white-space:pre-wrap; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; background:var(--paper); padding:12px; border-radius:10px; max-height:360px; overflow:auto"></pre></div>
+        <div class="card" id="detail" hidden><h3 id="dTitle">Detalii</h3><pre id="dBody" style="margin:0; white-space:pre-wrap; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; background:var(--paper); padding:12px; border-radius:10px"></pre></div>
+      </div>
+      <div id="p2" hidden>
+        <div class="card">
+          <div class="cols">
+            <div class="field"><label>Mediu activ</label><select id="envSel"><option>Test</option><option disabled>Producție (blocat până trec testele)</option></select></div>
+            <div class="field"><label>Adaptor</label><input value="MementoHub Sphinx · REST" disabled></div>
+            <div class="field"><label>Adresă API de test</label><input value="https://…  (din emailul furnizorului)"></div>
+            <div class="field"><label>Adresă API de producție</label><input placeholder="se completează la trecerea în producție"></div>
+            <div class="field"><label>Utilizator de test</label><input value="test-user"></div>
+            <div class="field"><label>Parolă / cheie de test</label><div class="row"><input type="password" value="••••••••••" disabled style="flex:1"><button class="btn" data-toast="Introduci o valoare nouă; cea veche nu se poate citi">Schimbă</button></div></div>
+            <div class="field"><label>IP fix de ieșire</label><input placeholder="adresa serverului, comunicată furnizorului"><small>Sphinx cere IP fix.</small></div>
+            <div class="field"><label>Limită de cereri pe minut</label><input type="number" value="10"><small>Valoarea din documentație pentru „ping” e 10/min. Restul se stabilește cu furnizorul.</small></div>
+            <div class="field"><label>Timeout cerere (secunde)</label><input type="number" value="30"></div>
+            <div class="field"><label>Cache pentru date statice</label><select><option>Hoteluri, destinații, imagini: da</option><option>Fără cache</option></select><small>Căutările live nu se folosesc pentru a construi cache.</small></div>
+          </div>
+          <button class="btn p" data-toast="Schiță: parametrii nu se salvează încă">Salvează parametrii</button>
+        </div>
+      </div>
+      <div id="p3" hidden>
+        <div class="card"><h3>Ultimele cereri către furnizor</h3>
+          <pre id="log" style="margin:0; white-space:pre-wrap; font:13px/1.6 ui-monospace,Menlo,Consolas,monospace; background:var(--paper); padding:12px; border-radius:10px">Nicio cerere încă. Rulează un test.</pre>
+        </div>
+      </div>
     </section>
   </main>
 </div>
@@ -318,12 +389,137 @@
     tr.addEventListener('click', go); tr.addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
   });
 
+
+  // ---------- furnizori ----------
+  var PROV = [
+    {id:'cristian-tur', n:'Cristian Tur', a:'MementoHub Sphinx · REST', env:'test', ag:1}
+  ];
+  var TESTS = [
+    {k:'auth', n:'Autentificare', d:'Utilizator și parolă acceptate, IP fix recunoscut', fix:null, ok:true, t:'acum 2 luni'},
+    {k:'static', n:'Date statice', d:'Hoteluri, destinații, imagini, cache permis', fix:null, ok:true, t:'acum 2 luni'},
+    {k:'search', n:'Căutare hoteluri live', d:'Cerere de căutare și paginare rezultate', fix:'f1', ok:false, t:'acum 2 luni', err:'Eșec (exemplu): răspunsul nu respectă formatul așteptat de adaptor.'},
+    {k:'detail', n:'Detaliu ofertă', d:'Zbor, camere, regim de masă, comision', fix:'f2', ok:false, t:'acum 2 luni', err:'Eșec (exemplu): câmp lipsă în detaliul ofertei.'},
+    {k:'verify', n:'Verificare ofertă (verify)', d:'Cerere costisitoare, doar înainte de rezervare', fix:'f3', ok:false, t:'acum 2 luni', err:'Eșec (exemplu): verify rulat de prea multe ori într-un interval scurt.'},
+    {k:'rate', n:'Respectarea limitei', d:'Cereri paralele pe același search-id blocate de adaptor', fix:null, ok:null, t:'—'},
+    {k:'book', n:'Cerere de rezervare (doar notificare)', d:'Platforma nu rezervă; agentul rezervă manual', fix:null, ok:null, t:'—'}
+  ];
+  var FIXES = [
+    {id:'f1', t:'Corectează formatul cererii de căutare', s:'din emailul furnizorului', done:false},
+    {id:'f2', t:'Tratează câmpurile opționale din detaliul ofertei', s:'din emailul furnizorului', done:false},
+    {id:'f3', t:'Limitează apelurile verify la momentul rezervării', s:'din emailul furnizorului', done:false}
+  ];
+  var LOG = [];
+  function provRow(p){
+    var pass = TESTS.filter(function(t){ return t.ok === true; }).length;
+    return '<tr class="click" tabindex="0" data-p="' + p.id + '"><td><b>' + p.n + '</b></td><td>' + p.a + '</td><td><span class="pill warn">test</span></td><td>' + pass + ' / ' + TESTS.length + ' reușite</td><td>' + p.ag + '</td><td><span class="pill warn">în testare</span></td></tr>';
+  }
+  function drawProvs(){
+    $('#provs').innerHTML = PROV.map(provRow).join('');
+    $$('#provs tr').forEach(function(tr){ function go(){ location.hash = '#/furnizor/' + tr.dataset.p; } tr.onclick = go; tr.onkeydown = function(e){ if(e.key === 'Enter') go(); }; });
+  }
+  function drawTests(){
+    $('#tests').innerHTML = '';
+    TESTS.forEach(function(t){
+      var tr = document.createElement('tr');
+      var cls = t.running ? 'run' : t.ok === true ? 'ok' : t.ok === false ? 'bad' : 'n', txt = t.running ? 'rulează…' : t.ok === true ? 'reușit' : t.ok === false ? 'eșuat' : 'neexecutat';
+      tr.innerHTML = '<td><b>' + t.n + '</b></td><td>' + t.d + '</td><td>' + t.t + '</td><td><span class="res ' + cls + '">' + txt + '</span></td><td style="white-space:nowrap"><button class="btn s" data-run="' + t.k + '">Rulează</button> <button class="btn s" data-det="' + t.k + '">Detalii</button></td>';
+      $('#tests').appendChild(tr);
+    });
+    $$('[data-run]').forEach(function(b){ b.onclick = function(){ runTest(b.dataset.run); }; });
+    $$('[data-det]').forEach(function(b){ b.onclick = function(){ showDetail(b.dataset.det); }; });
+    var all = TESTS.every(function(t){ return t.ok === true; });
+    $('#promote').disabled = !all;
+  }
+  function drawFixes(){
+    $('#fixes').innerHTML = '';
+    FIXES.forEach(function(f){
+      var d = document.createElement('label'); d.className = 'fx' + (f.done ? ' done' : '');
+      d.innerHTML = '<input type="checkbox"' + (f.done ? ' checked' : '') + '><div><span></span><small></small></div>';
+      d.querySelector('span').textContent = f.t; d.querySelector('small').textContent = f.s;
+      d.querySelector('input').onchange = function(e){ f.done = e.target.checked; drawFixes(); };
+      $('#fixes').appendChild(d);
+    });
+  }
+  function logLine(m){ LOG.unshift(new Date().toLocaleTimeString('ro-RO') + '  ' + m); $('#log').textContent = LOG.slice(0, 40).join('\n'); }
+  function runTest(k, cb){
+    var t = TESTS.filter(function(x){ return x.k === k; })[0]; t.running = true; drawTests();
+    setTimeout(function(){
+      t.running = false; t.t = 'acum';
+      var fx = FIXES.filter(function(f){ return f.id === t.fix; })[0];
+      t.ok = t.fix ? !!(fx && fx.done) : true;
+      t.err = t.ok ? '' : (t.err || 'Eșec');
+      logLine('TEST ' + t.n + ' → ' + (t.ok ? '200 OK' : '400 eroare') + '  (simulare)');
+      drawTests(); drawProvs(); if(cb) cb();
+    }, 600);
+  }
+  function showDetail(k){
+    var t = TESTS.filter(function(x){ return x.k === k; })[0];
+    $('#dTitle').textContent = 'Detalii · ' + t.n; $('#detail').hidden = false;
+    $('#dBody').textContent = t.ok === true ? 'Reușit. Răspuns primit în limita așteptată.' : t.ok === false ? t.err + '\n\nCe faci: bifează corectura din „De corectat”, apoi rulează testul din nou.' : 'Testul nu a fost rulat încă.';
+  }
+  $('#runAll').onclick = function(){ var i = 0; (function next(){ if(i < TESTS.length) runTest(TESTS[i++].k, next); })(); };
+  $('#promote').onclick = function(){ toast('Schiță: aici se confirmă trecerea în producție'); };
+  $('#fxAdd').onclick = function(){ var v = $('#fxIn').value.trim(); if(!v) return; FIXES.push({id:'x' + FIXES.length, t:v, s:'adăugat de tine', done:false}); $('#fxIn').value = ''; drawFixes(); };
+  var ptabs = $$('#ptabs button');
+  ptabs.forEach(function(b){ b.onclick = function(){ ptabs.forEach(function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); $('#' + x.dataset.t).hidden = x !== b; }); }; });
+  $('#addProv').onclick = function(){ $('#newProv').hidden = false; $('#npName').focus(); };
+  $('#npCancel').onclick = function(){ $('#newProv').hidden = true; };
+  $('#npSave').onclick = function(){
+    var n = $('#npName').value.trim(); if(!n){ toast('Scrie numele operatorului'); return; }
+    PROV.push({id:n.toLowerCase().replace(/[^a-z0-9]+/g, '-'), n:n, a:$('#npType').value, env:'test', ag:0});
+    $('#newProv').hidden = true; $('#npName').value = ''; drawProvs(); toast('Furnizor adăugat pe mediul de test (schiță)');
+  };
+
+  function buildReport(){
+    var pv = $('#pTitle').textContent, d = new Date().toLocaleString('ro-RO');
+    var pass = TESTS.filter(function(t){ return t.ok === true; }).length;
+    var L = [];
+    L.push('Subiect: Validare integrare Globio – ' + pv + ' (mediu de test)');
+    L.push('');
+    L.push('Bună ziua,');
+    L.push('');
+    L.push('Am rulat testele de integrare pe instanța de test și am aplicat corecturile din emailul dumneavoastră. Rezultatele sunt mai jos, la data ' + d + '.');
+    L.push('');
+    L.push('REZULTATE (' + pass + ' din ' + TESTS.length + ' reușite)');
+    TESTS.forEach(function(t){ L.push('- ' + t.n + ': ' + (t.ok === true ? 'REUȘIT' : t.ok === false ? 'EȘUAT' : 'NEEXECUTAT') + (t.ok === false && t.err ? ' – ' + t.err : '')); });
+    L.push('');
+    L.push('CORECTURI APLICATE');
+    FIXES.forEach(function(f){ L.push('- [' + (f.done ? 'x' : ' ') + '] ' + f.t); });
+    L.push('');
+    L.push('PARAMETRI DE CONEXIUNE');
+    L.push('- Mediu: test');
+    L.push('- IP fix de ieșire: de completat înainte de trimitere');
+    L.push('- Limită de cereri: respectată de coada de actualizare');
+    L.push('- Cache: doar date statice (hoteluri, destinații, imagini); căutările live nu construiesc cache');
+    L.push('- Rezervarea nu se face automat: platforma doar notifică agentul');
+    L.push('');
+    L.push('JURNAL CERERI (ultimele)');
+    (LOG.length ? LOG.slice(0, 15) : ['(nicio cerere înregistrată)']).forEach(function(x){ L.push('  ' + x); });
+    L.push('');
+    L.push('Vă rugăm să confirmați dacă integrarea e validată sau ce mai trebuie corectat.');
+    L.push('');
+    L.push('Cu stimă,');
+    L.push('Echipa Globio');
+    L.push('');
+    L.push('(Raport generat din schița zonei de testare; rezultatele sunt simulate până legăm adaptorul real.)');
+    return L.join('\n');
+  }
+  var repTxt = '';
+  $('#repGen').onclick = function(){ repTxt = buildReport(); var r = $('#rep'); r.textContent = repTxt; r.hidden = false; $('#repDl').disabled = false; $('#repCp').disabled = false; };
+  $('#repDl').onclick = function(){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([repTxt], {type:'text/plain;charset=utf-8'})); a.download = 'raport-validare-globio.txt';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
+  };
+  $('#repCp').onclick = function(){ if(navigator.clipboard) navigator.clipboard.writeText(repTxt).then(function(){ toast('Email copiat'); }, function(){ toast('Nu am putut copia; selectează textul manual'); }); else toast('Selectează textul și copiază-l manual'); };
+  drawProvs(); drawTests(); drawFixes();
+
   // rute
   function route(){
     var h = location.hash || '#/', k = 'home';
-    if(h.indexOf('#/agentie/') === 0) k = 'agentie'; else if(h === '#/agentii') k = 'agentii'; else if(h === '#/furnizori') k = 'furnizori';
-    ['home','agentii','agentie','furnizori'].forEach(function(v){ $('#v-' + v).hidden = v !== k; });
-    $$('aside a').forEach(function(a){ var n = a.dataset.nav; a.setAttribute('aria-current', (n === k || (k === 'agentie' && n === 'agentii')) ? 'page' : 'false'); });
+    if(h.indexOf('#/agentie/') === 0) k = 'agentie'; else if(h === '#/agentii') k = 'agentii'; else if(h === '#/furnizori') k = 'furnizori'; else if(h.indexOf('#/furnizor/') === 0) k = 'furnizor';
+    ['home','agentii','agentie','furnizori','furnizor'].forEach(function(v){ $('#v-' + v).hidden = v !== k; });
+    $$('aside a').forEach(function(a){ var n = a.dataset.nav; a.setAttribute('aria-current', (n === k || (k === 'agentie' && n === 'agentii') || (k === 'furnizor' && n === 'furnizori')) ? 'page' : 'false'); });
+    if(k === 'furnizor'){ var pid = h.split('/')[2], pv = PROV.filter(function(x){ return x.id === pid; })[0] || PROV[0]; $('#pTitle').textContent = pv.n; $('#pName').textContent = pv.n; }
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route); route();

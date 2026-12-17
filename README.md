@@ -3,6 +3,7 @@
 Platformă B2B2C pentru agenții de turism, cu agent AI, integrată cu API-ul MementoHub Sphinx prin tour-operator.
 
 ## Structură
+- `dashboard/index.html` – panoul de administrare al platformei (adresa: `domeniu.ro/dashboard/`). Schiță cu date de exemplu; în varianta reală stă după autentificare.
 - `index.html` – pagina turistului (glob cu relief, benzi cu locuri și oferte, formular „Cere o ofertă”), brand „Attitude Travel”.
 
 Pentru test local: deschide `index.html` în browser (are nevoie de internet pentru d3, hărți și fonturi).

@@ -189,9 +189,8 @@
         <div class="card" style="margin-bottom:14px">
           <div class="row" style="justify-content:space-between"><h3 style="margin:0">Cristian Tur · MementoHub Sphinx</h3><span class="pill ok">conectat</span></div>
           <div class="cols" style="margin-top:14px">
-            <div class="field"><label>Utilizator API</label><input value="attitude-api" autocomplete="off"></div>
-            <div class="field"><label>Parolă / cheie API</label><div class="row"><input type="password" value="••••••••••••" disabled style="flex:1"><button class="btn" data-toast="Aici se introduce o valoare nouă; cea veche nu se poate citi">Schimbă</button></div></div>
-            <div class="field"><label>IP fix de ieșire</label><input value="—  (se completează după alegerea serverului)" disabled><small>Sphinx cere IP fix; îl comunicăm furnizorului.</small></div>
+            <div class="field"><label>Cheie API Sphinx</label><div class="row"><input type="password" value="••••••••••••" disabled style="flex:1"><button class="btn" data-toast="Cheia o introduce agenția, în admin-ul ei">Doar agenția o schimbă</button></div><small>Obținută de agenție de la Sphinx. Platforma n-o poate citi.</small></div>
+            <div class="field"><label>IP fix al platformei</label><input value="comun pentru toate agențiile; îl comunică Globio" disabled><small>Agenția nu furnizează IP. Furnizorul îl aprobă pe cel al platformei.</small></div>
             <div class="field"><label>Limită de cereri</label><input value="conform contractului Sphinx" disabled><small>Coada de actualizare respectă limita furnizorului.</small></div>
           </div>
           <div class="row"><button class="btn" id="test">Testează conexiunea</button><span id="testr" style="color:var(--ink-2)"></span></div>
@@ -292,11 +291,14 @@
       <div class="top"><div><h1 id="pTitle">Cristian Tur</h1><p><span class="pill warn" id="pEnv">mediu de test</span> · adaptor MementoHub Sphinx <span class="demo">teste simulate</span></p></div>
         <div class="row"><button class="btn" id="runAll">Rulează toate testele</button><button class="btn p" id="promote" disabled>Treci în producție</button></div></div>
       <div class="tabs" id="ptabs" role="tablist">
-        <button role="tab" aria-selected="true" data-t="p1">Zonă de testare</button>
-        <button role="tab" aria-selected="false" data-t="p2">Parametri</button>
-        <button role="tab" aria-selected="false" data-t="p3">Jurnal cereri</button>
+        <button role="tab" aria-selected="true" data-t="pv1">Zonă de testare</button>
+        <button role="tab" aria-selected="false" data-t="pv2">Parametri</button>
+        <button role="tab" aria-selected="false" data-t="pv3">Jurnal cereri</button>
       </div>
-      <div id="p1">
+      <div id="pv1">
+<div class="card" style="margin-bottom:14px"><h3>Pașii până la validare</h3>
+          <ol id="onb" style="margin:0; padding-left:20px; display:grid; gap:6px"></ol>
+          <p style="color:var(--ink-2);margin:10px 0 0">Până validează furnizorul, nu putem lucra cu cheile agențiilor. De aceea există zona de testare cu rezervări de test.</p></div>
         <div class="grid2">
           <div class="card tbl"><h3>Teste de conectare</h3>
             <table><thead><tr><th>Test</th><th>Ce verifică</th><th>Ultima rulare</th><th>Rezultat</th><th></th></tr></thead><tbody id="tests"></tbody></table>
@@ -313,16 +315,15 @@
           <pre id="rep" hidden style="margin:0; white-space:pre-wrap; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; background:var(--paper); padding:12px; border-radius:10px; max-height:360px; overflow:auto"></pre></div>
         <div class="card" id="detail" hidden><h3 id="dTitle">Detalii</h3><pre id="dBody" style="margin:0; white-space:pre-wrap; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; background:var(--paper); padding:12px; border-radius:10px"></pre></div>
       </div>
-      <div id="p2" hidden>
+      <div id="pv2" hidden>
         <div class="card">
           <div class="cols">
             <div class="field"><label>Mediu activ</label><select id="envSel"><option>Test</option><option disabled>Producție (blocat până trec testele)</option></select></div>
             <div class="field"><label>Adaptor</label><input value="MementoHub Sphinx · REST" disabled></div>
             <div class="field"><label>Adresă API de test</label><input value="https://…  (din emailul furnizorului)"></div>
             <div class="field"><label>Adresă API de producție</label><input placeholder="se completează la trecerea în producție"></div>
-            <div class="field"><label>Utilizator de test</label><input value="test-user"></div>
-            <div class="field"><label>Parolă / cheie de test</label><div class="row"><input type="password" value="••••••••••" disabled style="flex:1"><button class="btn" data-toast="Introduci o valoare nouă; cea veche nu se poate citi">Schimbă</button></div></div>
-            <div class="field"><label>IP fix de ieșire</label><input placeholder="adresa serverului, comunicată furnizorului"><small>Sphinx cere IP fix.</small></div>
+            <div class="field"><label>IP fix de ieșire al platformei</label><div class="row"><input id="platIp" value="de completat după alegerea serverului" style="flex:1" readonly><button class="btn" id="cpIp">Copiază</button></div><small>Îl dăm noi furnizorului, o singură dată. E același pentru toate agențiile. Agenția nu furnizează IP.</small></div>
+            <div class="field"><label>Agenție folosită la teste</label><select><option>Agenție de test Globio (sandbox)</option><option disabled>Attitude Travel (doar după validare)</option></select><small>Testele folosesc credențialele de test primite de la furnizor, puse în setările agenției de test, nu aici. Cheile de producție le introduce fiecare agenție, în admin-ul ei.</small></div>
             <div class="field"><label>Limită de cereri pe minut</label><input type="number" value="10"><small>Valoarea din documentație pentru „ping” e 10/min. Restul se stabilește cu furnizorul.</small></div>
             <div class="field"><label>Timeout cerere (secunde)</label><input type="number" value="30"></div>
             <div class="field"><label>Cache pentru date statice</label><select><option>Hoteluri, destinații, imagini: da</option><option>Fără cache</option></select><small>Căutările live nu se folosesc pentru a construi cache.</small></div>
@@ -330,7 +331,7 @@
           <button class="btn p" data-toast="Schiță: parametrii nu se salvează încă">Salvează parametrii</button>
         </div>
       </div>
-      <div id="p3" hidden>
+      <div id="pv3" hidden>
         <div class="card"><h3>Ultimele cereri către furnizor</h3>
           <pre id="log" style="margin:0; white-space:pre-wrap; font:13px/1.6 ui-monospace,Menlo,Consolas,monospace; background:var(--paper); padding:12px; border-radius:10px">Nicio cerere încă. Rulează un test.</pre>
         </div>
@@ -401,7 +402,7 @@
     {k:'detail', n:'Detaliu ofertă', d:'Zbor, camere, regim de masă, comision', fix:'f2', ok:false, t:'acum 2 luni', err:'Eșec (exemplu): câmp lipsă în detaliul ofertei.'},
     {k:'verify', n:'Verificare ofertă (verify)', d:'Cerere costisitoare, doar înainte de rezervare', fix:'f3', ok:false, t:'acum 2 luni', err:'Eșec (exemplu): verify rulat de prea multe ori într-un interval scurt.'},
     {k:'rate', n:'Respectarea limitei', d:'Cereri paralele pe același search-id blocate de adaptor', fix:null, ok:null, t:'—'},
-    {k:'book', n:'Cerere de rezervare (doar notificare)', d:'Platforma nu rezervă; agentul rezervă manual', fix:null, ok:null, t:'—'}
+    {k:'book', n:'Rezervare de test', d:'Rezervare făcută pe instanța de test, cu agenția sandbox. În producție platforma nu rezervă singură', fix:null, ok:null, t:'—'}
   ];
   var FIXES = [
     {id:'f1', t:'Corectează formatul cererii de căutare', s:'din emailul furnizorului', done:false},
@@ -488,7 +489,7 @@
     L.push('');
     L.push('PARAMETRI DE CONEXIUNE');
     L.push('- Mediu: test');
-    L.push('- IP fix de ieșire: de completat înainte de trimitere');
+    L.push('- IP fix de ieșire (al platformei, comun tuturor agențiilor): de completat înainte de trimitere');
     L.push('- Limită de cereri: respectată de coada de actualizare');
     L.push('- Cache: doar date statice (hoteluri, destinații, imagini); căutările live nu construiesc cache');
     L.push('- Rezervarea nu se face automat: platforma doar notifică agentul');
@@ -511,6 +512,18 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
   };
   $('#repCp').onclick = function(){ if(navigator.clipboard) navigator.clipboard.writeText(repTxt).then(function(){ toast('Email copiat'); }, function(){ toast('Nu am putut copia; selectează textul manual'); }); else toast('Selectează textul și copiază-l manual'); };
+
+  var ONB = [
+    ['Comunicăm furnizorului IP-ul fix al platformei', true],
+    ['Primim instanța de test și credențialele de test', true],
+    ['Rulăm testele și rezervările de test', false],
+    ['Corectăm ce ne cere furnizorul și retestăm', false],
+    ['Trimitem raportul de validare', false],
+    ['Furnizorul validează integrarea', false],
+    ['Trecem în producție: fiecare agenție își introduce propria cheie', false]
+  ];
+  $('#onb').innerHTML = ONB.map(function(o){ return '<li' + (o[1] ? ' style="color:var(--ok)"' : '') + '>' + o[0] + (o[1] ? ' ✓' : '') + '</li>'; }).join('');
+  $('#cpIp').onclick = function(){ var v = $('#platIp').value; if(navigator.clipboard && /\d+\.\d+/.test(v)) navigator.clipboard.writeText(v).then(function(){ toast('IP copiat'); }); else toast('IP-ul se completează după alegerea serverului'); };
   drawProvs(); drawTests(); drawFixes();
 
   // rute

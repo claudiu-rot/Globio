@@ -160,12 +160,11 @@
         <button role="tab" aria-selected="false" data-t="s5">Echipă</button>
       </div>
       <div id="s1">
-        <div class="info">Aici îți pui <b>propriile</b> date de acces la operatori. Parola se salvează criptat și nu se mai afișează.</div>
-        <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Cristian Tur (Sphinx)</h3><span class="pill ok">conectat</span></div>
-          <div class="cols" style="margin-top:14px">
-            <div class="field"><label>Utilizator</label><input value="attitude-api"></div>
-            <div class="field"><label>Parolă / cheie API</label><div class="row"><input type="password" value="••••••••••••" disabled style="flex:1"><button class="btn" data-toast="Introduci o valoare nouă; cea veche nu se poate citi">Schimbă</button></div></div>
-          </div>
+        <div class="info">Aici pui doar <b>cheia</b> pe care o primești de la operator. Se salvează criptat și nu se mai afișează.</div>
+        <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Cristian Tur (Sphinx)</h3><span class="pill warn">în așteptarea validării platformei</span></div>
+          <div class="field" style="margin-top:14px"><label>Cheie API Sphinx</label><div class="row"><input type="password" placeholder="lipește cheia primită de la Sphinx" style="flex:1"><button class="btn p" data-toast="Schiță: cheia se salvează criptat">Salvează cheia</button></div></div>
+          <div class="field"><label>IP fix al platformei Globio</label><div class="row"><input value="se completează după alegerea serverului" readonly style="flex:1"><button class="btn" data-toast="IP-ul apare aici după alegerea serverului">Copiază</button></div><small>Sphinx cere IP fix. E adresa platformei, nu a agenției, și o comunică Globio. Dacă furnizorul îți cere IP-ul, trimite-i-l pe acesta.</small></div>
+          <div class="note">Cheia începe să funcționeze după ce operatorul a validat integrarea Globio. Până atunci testăm noi, pe o instanță separată.</div>
           <div class="row"><button class="btn" id="test">Testează conexiunea</button><span id="testr" style="color:var(--ink-2)"></span></div>
         </div>
       </div>

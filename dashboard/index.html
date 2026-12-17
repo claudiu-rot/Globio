@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Tavio Admin</title>
+<title>Globio Admin</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css">
 <style>
@@ -92,7 +92,7 @@
 <body>
 <div class="app">
   <aside>
-    <div class="brand">Tavio<small>Admin platformă</small></div>
+    <div class="brand">Globio<small>Admin platformă</small></div>
     <a href="#/" data-nav="home">Panou general</a>
     <a href="#/agentii" data-nav="agentii">Agenții</a>
     <a href="#/furnizori" data-nav="furnizori">Furnizori</a>
@@ -106,9 +106,9 @@
       <div class="top"><div><h1>Panou general</h1><p>Ultimele 30 de zile, toate agențiile. <span class="demo">date de exemplu</span></p></div></div>
       <div class="kpis">
         <div class="card kpi"><small>Agenții active</small><b>1</b><span class="n">Attitude Travel</span></div>
-        <div class="card kpi"><small>Cereri de la turiști</small><b>48</b><span>+12 față de luna trecută</span></div>
+        <div class="card kpi"><small>Cereri trimise agențiilor</small><b>48</b><span>+12 față de luna trecută</span></div>
         <div class="card kpi"><small>Căutări de hoteluri</small><b>1.320</b><span>+8%</span></div>
-        <div class="card kpi"><small>Rezervări de confirmat</small><b>3</b><span class="n" style="color:var(--warn)">așteaptă agentul</span></div>
+        <div class="card kpi"><small>Conexiuni cu probleme</small><b>1</b><span class="n" style="color:var(--warn)">WhatsApp neconectat</span></div>
       </div>
       <div class="grid2">
         <div class="card"><h3>Căutări pe zi</h3><div class="bars" id="bars"></div><div class="axis"><span>acum 30 de zile</span><span>azi</span></div></div>
@@ -123,8 +123,9 @@
         </div>
       </div>
       <div class="grid2">
-        <div class="card tbl"><h3>Cereri recente</h3>
-          <table><thead><tr><th>Turist</th><th>Destinație</th><th>Perioadă</th><th>Stare</th></tr></thead><tbody id="recent"></tbody></table>
+        <div class="card tbl"><h3>Agenții</h3>
+          <table><thead><tr><th>Agenție</th><th>Ultima activitate</th><th>Sphinx</th><th>WhatsApp</th></tr></thead>
+          <tbody><tr class="click" tabindex="0" data-go="#/agentie/attitude"><td><b>Attitude Travel</b></td><td>acum 12 minute</td><td><span class="pill ok">ok</span></td><td><span class="pill bad">neconectat</span></td></tr></tbody></table>
         </div>
         <div class="card"><h3>Destinații căutate</h3><div id="top"></div></div>
       </div>
@@ -169,9 +170,11 @@
           <div class="card kpi"><small>Oferte urmărite</small><b>9</b><span class="n">cu grafic de preț</span></div>
           <div class="card kpi"><small>Vacanțe de grup</small><b>2</b><span class="n">1 cu vot deschis</span></div>
         </div>
-        <div class="card tbl"><h3>Clienți și cereri</h3>
-          <table><thead><tr><th>Turist</th><th>Destinație</th><th>Persoane</th><th>Buget</th><th>Stare</th></tr></thead><tbody id="clients"></tbody></table>
+        <div class="grid2">
+          <div class="card"><h3>Căutări pe zi · Attitude</h3><div class="bars" id="bars2"></div><div class="axis"><span>acum 30 de zile</span><span>azi</span></div></div>
+          <div class="card"><h3>Destinații căutate · Attitude</h3><div id="top2"></div></div>
         </div>
+        <div class="info">Numele turiștilor și cererile lor le vede doar agenția, în pagina ei de admin. Platforma arată aici doar cifre agregate.</div>
       </div>
 
       <div id="t2" hidden>
@@ -277,17 +280,10 @@
   var days = [12,18,15,22,30,28,25,34,41,38,33,29,44,52,47,39,36,48,55,61,58,43,40,50,57,64,59,46,53,68];
   var mx = Math.max.apply(null, days);
   $('#bars').innerHTML = days.map(function(v){ return '<i style="height:' + Math.round(v / mx * 100) + '%" title="' + v + ' căutări"></i>'; }).join('');
-  var REQ = [
-    ['Ana M.','Hurghada, Egipt','12–19 iul, 2 adulți','1000–2000 €','nouă','warn'],
-    ['Mihai și prietenii','Creta, Grecia','grup · 3 camere','500–1000 €','vot deschis','n'],
-    ['Ioana P.','Antalya, Turcia','2 adulți, 1 copil','Peste 2000 €','ofertă trimisă','ok'],
-    ['Radu T.','Maldive','2 adulți','Peste 2000 €','de confirmat','warn'],
-    ['Elena S.','Litoral bulgăresc','2 adulți, 2 copii','Sub 500 €','ofertă trimisă','ok']
-  ];
-  $('#recent').innerHTML = REQ.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td><span class="pill ' + r[5] + '">' + r[4] + '</span></td></tr>'; }).join('');
-  $('#clients').innerHTML = REQ.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td><span class="pill ' + r[5] + '">' + r[4] + '</span></td></tr>'; }).join('');
   var TOP = [['Hurghada',31],['Antalya',24],['Creta',19],['Maldive',12],['Zanzibar',8],['Dubai',6]];
-  $('#top').innerHTML = TOP.map(function(t){ return '<div class="hbar"><span>' + t[0] + '</span><div><i style="width:' + t[1] / 31 * 100 + '%"></i></div><span>' + t[1] + '%</span></div>'; }).join('');
+  function topHtml(){ return TOP.map(function(t){ return '<div class="hbar"><span>' + t[0] + '</span><div><i style="width:' + t[1] / 31 * 100 + '%"></i></div><span>' + t[1] + '%</span></div>'; }).join(''); }
+  $('#top').innerHTML = topHtml(); $('#top2').innerHTML = topHtml();
+  $('#bars2').innerHTML = $('#bars').innerHTML;
 
   // ordinea operatorilor
   var ops = ['Cristian Tur (Sphinx)'];

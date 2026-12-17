@@ -1,4 +1,4 @@
-# Globio (nume de lucru: Tavio)
+# Globio (nume de lucru: Globio)
 
 Platformă B2B2C pentru agenții de turism, cu agent AI, integrată cu API-ul MementoHub Sphinx prin tour-operator.
 

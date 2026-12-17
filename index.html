@@ -1296,7 +1296,7 @@
     <div class="h-bar"><label for="hSort">Sortează după</label><select id="hSort"><option value="rec">Recomandate</option><option value="asc">Preț crescător</option><option value="desc">Preț descrescător</option><option value="stars">Număr de stele</option></select></div>
     <div class="h-cities" id="hCities" aria-label="Oraș de plecare"></div>
     <div class="h-filt">
-      <div class="row"><span class="lab">Hotel după nume</span><input type="search" id="hQ" placeholder="Caută hotelul…" autocomplete="off"><button type="button" class="lnk" id="hPick">Alege din listă <span id="hPickN"></span></button></div>
+      <div class="row"><span class="lab">Hotel</span><button type="button" class="lnk" id="hPick">Alege din listă <span id="hPickN"></span></button></div>
       <div class="row"><span class="lab">Categorie (stele)</span><span id="hStars" class="row"></span></div>
       <div class="row"><span class="lab">Recenzii Booking</span><span id="hRate" class="row"></span></div>
     </div>
@@ -1421,10 +1421,9 @@
     Array.prototype.forEach.call(box.children, function(x){ x.setAttribute('aria-pressed', Number(x.dataset.v) === F.rate ? 'true' : 'false'); });
   });
   function resetF(){
-    F = {q:'', stars:[], rate:0, pick:[]}; document.getElementById('hQ').value = '';
+    F = {q:'', stars:[], rate:0, pick:[]};
     Array.prototype.forEach.call(document.querySelectorAll('#hStars .fchip, #hRate .fchip'), function(x){ x.setAttribute('aria-pressed', 'false'); });
   }
-  document.getElementById('hQ').addEventListener('input', function(e){ F.q = e.target.value; render(); });
   document.getElementById('hClear').addEventListener('click', function(){ resetF(); render(); });
   // fereastra cu toate numele hotelurilor
   var nd = document.getElementById('namesDlg'), nl = document.getElementById('nList'), nq = document.getElementById('nQ');

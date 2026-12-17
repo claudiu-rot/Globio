@@ -1,0 +1,10 @@
+# secrete: nu se urcă niciodată în repo
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+node_modules/
+__pycache__/
+.venv/
+*.log

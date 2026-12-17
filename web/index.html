@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attitude Travel · Cere o ofertă</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<style>
+  :root{
+    --paper:#F2F7F6; --white:#fff; --ink:#0E3440; --ink-2:#4A6770; --ink-3:#58727A;
+    --line:#D6E4E3; --line-2:#E6EFEE;
+    --magenta:#E31C79; --magenta-deep:#B5105D; --magenta-soft:#FDE8F1;
+    --sand:#F1DFBC; --lagoon:#2A8EA2;
+    --display:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,sans-serif;
+    --body:"Figtree Variable","Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --shadow:0 1px 2px rgba(14,52,64,.06),0 12px 32px -12px rgba(14,52,64,.18);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit; color:inherit}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--magenta); outline-offset:2px}
+
+  .logo{display:block; width:104px; height:52px; background:var(--magenta);
+    -webkit-mask:var(--logo) center/contain no-repeat; mask:var(--logo) center/contain no-repeat}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+  /* header */
+  .top{max-width:1280px; margin:0 auto; padding:18px 28px; display:flex; align-items:center; gap:32px}
+  .top nav{display:flex; gap:28px; margin-left:auto; font-weight:500}
+  .top nav a{text-decoration:none; color:var(--ink-2)}
+  .top nav a:hover{color:var(--ink)}
+  .btn-google{display:inline-flex; align-items:center; gap:10px; background:var(--white); border:1px solid var(--line);
+    border-radius:999px; padding:9px 16px 9px 12px; font-weight:600; font-size:.92rem; cursor:pointer}
+  .btn-google:hover{border-color:var(--ink-3)}
+  .btn-google svg{width:18px; height:18px}
+  .btn-google[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+  @media (max-width:760px){ .top nav{display:none} .top{justify-content:space-between; padding:14px 18px} }
+
+  /* hero */
+  .hero{max-width:1280px; margin:0 auto; padding:12px 28px 72px; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(360px,.75fr); gap:48px; align-items:start}
+  @media (max-width:980px){ .hero{grid-template-columns:minmax(0,1fr); gap:32px; padding:8px 18px 56px} }
+  h1{font-family:var(--display); font-weight:700; font-size:clamp(2.5rem,5.2vw,4.6rem); line-height:.96; letter-spacing:-.035em; margin:18px 0 18px; max-width:15ch; font-variation-settings:"wdth" 92}
+  .lead{font-size:1.12rem; color:var(--ink-2); max-width:52ch; margin:0 0 26px}
+
+  /* search */
+  .search{position:relative; max-width:520px; z-index:5}
+  .search input[type=text]{width:100%; height:54px; border-radius:16px; border:1px solid var(--line); background:var(--white);
+    padding:0 18px 0 48px; font-size:1rem; box-shadow:var(--shadow)}
+  .search input[type=text]::placeholder{color:var(--ink-3)}
+  .search input[type=text]:focus{outline:none; border-color:var(--magenta); box-shadow:0 0 0 4px rgba(227,28,121,.14)}
+  .search svg{position:absolute; left:17px; top:17px; width:20px; height:20px; color:var(--ink-3); pointer-events:none}
+  .results{position:absolute; left:0; right:0; top:60px; margin:0; padding:6px; list-style:none; background:var(--white);
+    border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow)}
+  .results li{padding:9px 12px; border-radius:10px; cursor:pointer; display:flex; justify-content:space-between; gap:12px; align-items:baseline}
+  .results li b{font-weight:600}
+  .results li > span{color:var(--ink-3); font-size:.88rem; text-align:right}
+  .results li[aria-selected="true"]{background:var(--magenta-soft)}
+  .results .none{cursor:default; color:var(--ink-2)}
+
+  /* globe */
+  .stage{position:relative; margin-top:18px}
+  .globe-wrap{position:relative; width:100%; max-width:700px; aspect-ratio:1/1; margin:0 auto; border-radius:32px; overflow:hidden}
+  canvas{width:100%; height:100%; display:block; touch-action:none; cursor:grab}
+  canvas.drag{cursor:grabbing}
+  canvas:focus-visible{outline:2px solid var(--magenta); outline-offset:-2px}
+  .zoombar{position:absolute; right:14px; bottom:14px; display:flex; flex-direction:column; gap:8px; align-items:flex-end}
+  .zoombar button{width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.92);
+    font-size:1.3rem; line-height:1; cursor:pointer; box-shadow:var(--shadow)}
+  .zoombar button:hover{border-color:var(--ink-3)}
+  .zoombar .pill{width:auto; height:auto; border-radius:999px; padding:10px 16px; font-size:.88rem; font-weight:600}
+  .hint{color:var(--ink-3); font-size:.88rem; text-align:center; margin:6px auto 14px; max-width:58ch}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:700px; margin:0 auto}
+  .chip{background:transparent; border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-size:.9rem; font-weight:500; cursor:pointer; color:var(--ink-2)}
+  .chip:hover{border-color:var(--ink-3); color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--magenta); border-color:var(--magenta); color:#fff}
+
+  /* panel */
+  .panel{background:var(--white); border-radius:28px; padding:28px; box-shadow:var(--shadow); border:1px solid var(--line-2)}
+  @media (min-width:981px) and (min-height:940px){ .panel{position:sticky; top:20px} }
+  @media (max-width:520px){ .panel{padding:22px 18px; border-radius:22px} }
+  .panel h2{font-family:var(--display); font-size:1.75rem; letter-spacing:-.02em; line-height:1.1; margin:0 0 6px}
+  .panel .sub{color:var(--ink-2); margin:0 0 22px}
+
+  .dest{border:1.5px dashed var(--line); border-radius:18px; padding:16px; margin-bottom:24px; color:var(--ink-2)}
+  .dest p{margin:0}
+  .dest.on{border:0; padding:0; color:var(--ink)}
+  .postcard{display:flex; gap:16px; align-items:center; background:linear-gradient(160deg,#FFF7EC,#FDEAF2); border-radius:18px; padding:14px 16px}
+  .stamp{flex:0 0 auto; width:64px; height:76px; background:var(--magenta); color:#fff; display:grid; place-items:center; text-align:center;
+    font-size:.66rem; line-height:1.25; font-weight:600; letter-spacing:.02em; position:relative; border-radius:6px; transform:rotate(-3deg);
+    box-shadow:0 0 0 3px #fff,0 4px 10px -4px rgba(181,16,93,.5)}
+  .stamp::after{content:""; position:absolute; inset:5px; border:1.5px dashed rgba(255,255,255,.65); border-radius:3px}
+  .stamp i{display:block; width:22px; height:22px; border-radius:50%; background:#FFC64A; margin:0 auto 4px; box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+  .pc-name{font-family:var(--display); font-size:1.5rem; font-weight:700; letter-spacing:-.02em; line-height:1.05}
+  .pc-meta{color:var(--ink-2); margin-top:3px}
+  .pc-resorts{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px}
+  .pc-resorts button{border:1px solid var(--line); background:var(--white); border-radius:999px; padding:5px 11px; font-size:.84rem; cursor:pointer; color:var(--ink-2)}
+  .pc-resorts button:hover{border-color:var(--ink-3)}
+  .pc-resorts button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:#fff}
+
+  fieldset{border:0; margin:0 0 20px; padding:0; min-width:0}
+  legend,.lab{display:block; font-weight:600; font-size:.95rem; margin:0 0 8px; padding:0}
+  label.lab{cursor:default}
+  .small{font-weight:500; font-size:.82rem; color:var(--ink-3); display:block; margin:0 0 5px}
+  input[type=date],input[type=text],input[type=tel],select,textarea{width:100%; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:11px 13px; font-size:.98rem}
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--magenta); box-shadow:0 0 0 4px rgba(227,28,121,.12); background:var(--white)}
+  [aria-invalid="true"]{border-color:#D23C3C !important}
+  textarea{resize:vertical; min-height:72px}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .check{display:flex; gap:10px; align-items:flex-start; font-size:.94rem; margin-top:12px; cursor:pointer}
+  .check input{width:18px; height:18px; margin:2px 0 0; accent-color:var(--magenta); flex:0 0 auto}
+  .stepper{display:flex; align-items:center; justify-content:space-between; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:5px}
+  .stepper button{width:36px; height:36px; border-radius:9px; border:0; background:var(--white); box-shadow:0 1px 2px rgba(14,52,64,.12); font-size:1.15rem; cursor:pointer}
+  .stepper button:disabled{opacity:.35; cursor:default}
+  .stepper output{font-weight:700; font-size:1.05rem}
+  .ages{display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px; margin-top:12px}
+  .seg{display:flex; flex-wrap:wrap; gap:6px}
+  .seg label{position:relative}
+  .seg input{position:absolute; opacity:0; inset:0; cursor:pointer}
+  .seg input + span{display:block; border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:.9rem; color:var(--ink-2); cursor:pointer}
+  .seg input:checked + span{background:var(--ink); border-color:var(--ink); color:#fff}
+  .seg input:focus-visible + span{outline:2px solid var(--magenta); outline-offset:2px}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+  .tag{border:1px dashed var(--ink-3); background:transparent; border-radius:999px; padding:6px 12px; font-size:.88rem; cursor:pointer; color:var(--ink-2)}
+  .tag[aria-pressed="true"]{border-style:solid; border-color:var(--magenta); background:var(--magenta-soft); color:var(--magenta-deep); font-weight:600}
+  .google-note{background:var(--paper); border-radius:12px; padding:12px 14px; font-size:.94rem; color:var(--ink-2)}
+  .btn-primary{width:100%; height:56px; border:0; border-radius:16px; background:var(--magenta); color:#fff; font-weight:700; font-size:1.06rem; cursor:pointer; margin-top:6px}
+  .btn-primary:hover{background:var(--magenta-deep)}
+  .err{color:#C42B2B; font-size:.9rem; min-height:1.3em; margin:10px 0 0; font-weight:500}
+
+  .done h2{color:var(--ink)}
+  .done .tick{width:48px; height:48px; border-radius:50%; background:var(--magenta-soft); color:var(--magenta); display:grid; place-items:center; margin-bottom:14px}
+  dl{display:grid; grid-template-columns:auto 1fr; gap:8px 18px; margin:0 0 22px; padding:18px; background:var(--paper); border-radius:16px; font-size:.95rem}
+  dt{color:var(--ink-3)} dd{margin:0; font-weight:500}
+  .done ol{margin:0 0 20px; padding-left:22px; color:var(--ink-2)}
+  .done ol li{margin-bottom:6px}
+  .link{background:none; border:0; padding:0; color:var(--magenta-deep); font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+
+  /* sections */
+  .sec{max-width:1280px; margin:0 auto; padding:72px 28px}
+  @media (max-width:760px){ .sec{padding:52px 18px} }
+  .sec h2{font-family:var(--display); font-weight:700; font-size:clamp(2rem,3.6vw,3rem); letter-spacing:-.03em; line-height:1; margin:0 0 14px}
+  .sec .intro{color:var(--ink-2); max-width:58ch; margin:0 0 40px; font-size:1.06rem}
+  .divider{border-top:1px solid var(--line); max-width:1224px; margin:0 auto}
+  .group h3{font-size:1rem; font-weight:600; color:var(--ink-2); margin:36px 0 4px}
+  .group:first-of-type h3{margin-top:0}
+  .idx{list-style:none; margin:0; padding:0}
+  .idx li{display:grid; grid-template-columns:minmax(150px,1fr) 2fr auto; gap:24px; align-items:center; padding:18px 0; border-bottom:1px solid var(--line)}
+  .idx .n{font-family:var(--display); font-size:1.6rem; font-weight:650; letter-spacing:-.02em; line-height:1.05}
+  .idx .n small{display:block; font-family:var(--body); font-size:.88rem; font-weight:500; color:var(--ink-3); letter-spacing:0; margin-top:4px}
+  .idx .r{color:var(--ink-2); font-size:.96rem}
+  .idx button{border:1px solid var(--ink); background:transparent; border-radius:999px; padding:9px 18px; font-weight:600; cursor:pointer}
+  .idx button:hover,.idx button[aria-pressed="true"]{background:var(--ink); color:#fff}
+  @media (max-width:760px){ .idx li{grid-template-columns:1fr auto; gap:6px 16px} .idx .r{grid-column:1; grid-row:2} .idx button{grid-column:2; grid-row:1/3} }
+
+  .steps{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:40px; counter-reset:s}
+  .steps li{counter-increment:s}
+  .steps li::before{content:counter(s); display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--magenta); color:#fff;
+    font-family:var(--display); font-weight:700; font-size:1.2rem; margin-bottom:18px}
+  .steps h3{font-family:var(--display); font-size:1.35rem; letter-spacing:-.015em; margin:0 0 8px; line-height:1.15}
+  .steps p{margin:0; color:var(--ink-2); max-width:38ch}
+  @media (max-width:860px){ .steps{grid-template-columns:1fr; gap:28px} }
+
+  footer{background:var(--ink); color:#C9DADC}
+  footer .in{max-width:1280px; margin:0 auto; padding:44px 28px; display:flex; gap:32px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap}
+  footer .logo{background:#fff; width:120px; height:60px}
+  footer p{margin:0; font-size:.88rem; max-width:62ch}
+  /* benzi: poze și oferte speciale */
+  .bands-head{max-width:1280px; margin:0 auto; padding:0 28px; display:flex; align-items:center; justify-content:space-between; gap:16px}
+  .bands-head .bt{font-size:.88rem; color:var(--ink-3); font-weight:500}
+  .motion{border:1px solid var(--line); background:var(--white); border-radius:999px; padding:6px 14px; font-size:.84rem; font-weight:600; cursor:pointer; color:var(--ink-2)}
+  .motion:hover{border-color:var(--ink-3); color:var(--ink)}
+  .band{overflow:hidden; position:relative; padding:6px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+  .track{display:flex; width:max-content; animation:slide var(--dur,70s) linear infinite}
+  .band.rev .track{animation-direction:reverse}
+  .band:hover .track,.band:focus-within .track,.paused .track{animation-play-state:paused}
+  @keyframes slide{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+  .band-pics{margin:2px 0 14px}
+  .band-offers{margin:0 0 8px}
+  .offers-wrap{max-width:1280px; margin:0 auto; padding:8px 0 36px}
+  .offers-wrap h2{font-family:var(--display); font-weight:700; font-size:1.5rem; letter-spacing:-.02em; margin:0; line-height:1.1}
+  .offers-wrap .bands-head{margin-bottom:12px}
+  .offers-wrap .bands-head .bt{max-width:46ch}
+  .pic{flex:none; width:250px; height:150px; margin-right:12px; border-radius:18px; position:relative; overflow:hidden;
+    background-size:cover; background-position:center; color:#fff}
+  .pic svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .pic::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(14,52,64,0) 45%,rgba(14,52,64,.62))}
+  .pic .cap{position:absolute; left:14px; bottom:11px; z-index:1; font-family:var(--display); font-weight:650; font-size:1.05rem; letter-spacing:-.01em; text-shadow:0 1px 8px rgba(14,52,64,.5)}
+  .offer{flex:none; width:390px; margin-right:12px; display:flex; align-items:center; gap:14px; padding:12px 16px 12px 12px;
+    border-radius:18px; border:1px solid var(--line); background:var(--white); text-align:left; cursor:pointer; box-shadow:var(--shadow)}
+  .offer:hover{border-color:var(--magenta)}
+  .offer .thumb{width:60px; height:60px; border-radius:14px; flex:none; background-size:cover; background-position:center}
+  .offer .tx b{display:block; font-family:var(--display); font-size:1.1rem; letter-spacing:-.01em; line-height:1.15}
+  .offer .tx small{display:block; color:var(--ink-2); font-size:.86rem; margin-top:2px}
+  .offer .pr{margin-left:auto; text-align:right; white-space:nowrap; font-weight:700; color:var(--ink)}
+  .offer .pr small{display:block; margin-top:5px; padding:2px 9px; border-radius:999px; background:var(--magenta-soft); color:var(--magenta-deep); font-size:.72rem; font-weight:700}
+  @media (max-width:760px){ .bands-head{padding:0 18px} .pic{width:200px; height:124px} .offer{width:330px} }
+  @media (prefers-reduced-motion:reduce){
+    .track{animation:none}
+    .band{overflow-x:auto; -webkit-mask-image:none; mask-image:none}
+    .motion{display:none}
+  }
+  [hidden]{display:none !important}
+</style>
+</head>
+<body style="--logo:url(data:image/webp;base64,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)">
+
+<header class="top">
+  <a href="#" aria-label="Attitude Travel, pagina de început"><span class="logo" aria-hidden="true"></span></a>
+  <nav aria-label="Principal"><a href="#destinatii">Destinații</a><a href="#cum">Cum funcționează</a></nav>
+  <button class="btn-google" id="login" type="button" aria-pressed="false">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+    <span id="loginTxt">Intră cu Google</span>
+  </button>
+</header>
+
+<div class="bands-head"><span class="bt">Locuri în care te trimitem</span><button class="motion" id="motion" type="button" aria-pressed="false">Oprește mișcarea</button></div>
+<div class="band band-pics" id="bandPics" style="--dur:80s" aria-hidden="true"></div>
+
+<main>
+<div class="hero">
+  <section aria-labelledby="titlu">
+    <h1 id="titlu">Arată-ne pe glob unde vrei să ajungi.</h1>
+    <p class="lead">Învârte globul sau caută o stațiune, apoi spune-ne când și cu cine pleci. Un agent Attitude Travel caută ofertele potrivite și ți le trimite pe email.</p>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label for="q" class="sr">Caută o stațiune sau o țară</label>
+      <input id="q" type="text" autocomplete="off" placeholder="Caută o stațiune sau o țară"
+        role="combobox" aria-expanded="false" aria-controls="qList" aria-autocomplete="list">
+      <ul class="results" id="qList" role="listbox" aria-label="Rezultate" hidden></ul>
+    </div>
+
+    <div class="stage">
+      <div class="globe-wrap">
+        <canvas id="globe" tabindex="0" role="img" aria-label="Glob interactiv cu destinațiile agenției. Săgețile rotesc globul, plus și minus fac zoom, Enter alege destinația din centru. Destinațiile se pot alege și din lista de sub glob."></canvas>
+        <div class="zoombar">
+          <button type="button" id="zreset" class="pill" hidden>Tot globul</button>
+          <button type="button" id="zin" aria-label="Apropie">+</button>
+          <button type="button" id="zout" aria-label="Depărtează">−</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Trage ca să rotești globul. Rotița mouse-ului sau două degete fac zoom; stațiunile apar pe măsură ce te apropii.</p>
+      <p class="hint" id="mapErr" hidden>Harta nu s-a încărcat, probabil din cauza conexiunii. Poți alege destinația din listă sau din căutare.</p>
+      <div class="chips" id="chips" role="group" aria-label="Zone"></div>
+    </div>
+  </section>
+
+  <aside class="panel" aria-labelledby="formTitle">
+    <div id="formView">
+      <h2 id="formTitle">Cere o ofertă</h2>
+      <p class="sub">Câteva detalii, fără obligații. Agentul revine cu variante concrete.</p>
+
+      <div class="dest" id="destBox" aria-live="polite"><p>Alege o destinație pe glob, din căutare sau din lista de destinații.</p></div>
+
+      <form id="form" novalidate>
+        <fieldset>
+          <label class="lab" for="from">Plec din</label>
+          <select id="from">
+            <option value="">Alege aeroportul</option>
+            <option value="OTP">București (OTP)</option>
+            <option value="CLJ">Cluj-Napoca (CLJ)</option>
+            <option value="TSR">Timișoara (TSR)</option>
+            <option value="IAS">Iași (IAS)</option>
+            <option value="SBZ">Sibiu (SBZ)</option>
+            <option value="SCV">Suceava (SCV)</option>
+            <option value="BCM">Bacău (BCM)</option>
+            <option value="CRA">Craiova (CRA)</option>
+            <option value="OMR">Oradea (OMR)</option>
+            <option value="TGM">Târgu Mureș (TGM)</option>
+            <option value="ALT">Alt aeroport sau flexibil</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
+          <legend>Când</legend>
+          <div class="row2">
+            <div><label class="small" for="d1">Plecare</label><input type="date" id="d1"></div>
+            <div><label class="small" for="d2">Întoarcere</label><input type="date" id="d2"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="flex"> Sunt flexibil cu până la 3 zile</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cine pleacă</legend>
+          <div class="row2">
+            <div>
+              <span class="small" id="labA">Adulți</span>
+              <div class="stepper" role="group" aria-labelledby="labA">
+                <button type="button" data-t="a" data-d="-1" aria-label="Mai puțini adulți">−</button>
+                <output id="outA" aria-live="polite">2</output>
+                <button type="button" data-t="a" data-d="1" aria-label="Mai mulți adulți">+</button>
+              </div>
+            </div>
+            <div>
+              <span class="small" id="labC">Copii sub 18 ani</span>
+              <div class="stepper" role="group" aria-labelledby="labC">
+                <button type="button" data-t="c" data-d="-1" aria-label="Mai puțini copii">−</button>
+                <output id="outC" aria-live="polite">0</output>
+                <button type="button" data-t="c" data-d="1" aria-label="Mai mulți copii">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="ages" id="ages"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Buget pe persoană</legend>
+          <div class="seg" id="budget">
+            <label><input type="radio" name="b" value="Nu știu încă" checked><span>Nu știu încă</span></label>
+            <label><input type="radio" name="b" value="Sub 500 €"><span>Sub 500 €</span></label>
+            <label><input type="radio" name="b" value="500–1000 €"><span>500–1000 €</span></label>
+            <label><input type="radio" name="b" value="1000–2000 €"><span>1000–2000 €</span></label>
+            <label><input type="radio" name="b" value="Peste 2000 €"><span>Peste 2000 €</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Ce contează pentru tine</legend>
+          <div class="tags" id="tags"></div>
+          <label class="sr" for="notes">Alte preferințe</label>
+          <textarea id="notes" placeholder="Altceva? De exemplu: zbor direct, cameră cu vedere la mare"></textarea>
+          <label class="check"><input type="checkbox" id="friends"> Vin și prieteni sau familie care își rezervă separat camera</label>
+        </fieldset>
+
+        <fieldset id="contact">
+          <legend>Unde îți trimitem ofertele</legend>
+          <div id="contactFields">
+            <div class="row2">
+              <div><label class="small" for="name">Numele tău</label><input type="text" id="name" autocomplete="name"></div>
+              <div><label class="small" for="reach">Telefon sau email</label><input type="text" id="reach" autocomplete="email"></div>
+            </div>
+          </div>
+          <p class="google-note" id="googleNote" hidden>Ești conectat cu Google, așa că trimitem ofertele pe adresa contului.</p>
+        </fieldset>
+
+        <button class="btn-primary" type="submit">Cere oferta</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+    </div>
+
+    <div id="doneView" class="done" hidden tabindex="-1">
+      <div class="tick" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Cererea e pregătită</h2>
+      <p class="sub">Pagina e o schiță, deci nu s-a trimis nimic. În versiunea reală, cererea ajunge direct la un agent.</p>
+      <dl id="summary"></dl>
+      <p class="lab">Ce urmează, în versiunea reală</p>
+      <ol>
+        <li>Agentul primește cererea și caută ofertele.</li>
+        <li>Primești pe email un link către pagina cu ofertele tale.</li>
+        <li id="friendsStep" hidden>Din pagina ofertei îți inviți prietenii, iar fiecare își alege camera.</li>
+      </ol>
+      <button class="link" id="back" type="button">Modifică cererea</button>
+    </div>
+  </aside>
+</div>
+
+<section class="offers-wrap" aria-labelledby="oTitle">
+  <div class="bands-head"><h2 id="oTitle">Oferte speciale</h2><span class="bt">Exemple pentru schiță. Cele reale le introduce agentul.</span></div>
+  <div class="band band-offers rev" id="bandOffers" style="--dur:50s"></div>
+</section>
+
+<div class="divider"></div>
+
+<section class="sec" id="destinatii" aria-labelledby="dTitle">
+  <h2 id="dTitle">Destinații</h2>
+  <p class="intro" id="dIntro">Zonele în care trimitem cei mai mulți turiști. Nu e aici ce cauți? Scrie la preferințe, iar agentul caută și în afara listei.</p>
+  <div id="groups"></div>
+</section>
+
+<div class="divider"></div>
+
+<section class="sec" id="cum" aria-labelledby="cTitle">
+  <h2 id="cTitle">Cum funcționează</h2>
+  <p class="intro">Tu spui ce îți dorești, agentul se ocupă de căutare, comparații și rezervare.</p>
+  <ol class="steps">
+    <li><h3>Alegi destinația și perioada</h3><p>Pe glob, din căutare sau din listă. Datele și bugetul pot fi orientative.</p></li>
+    <li><h3>Primești ofertele pe email</h3><p>Un agent Attitude Travel compară hotelurile și zborurile și îți trimite o pagină cu variantele potrivite.</p></li>
+    <li><h3>Rezervi cu prietenii</h3><p>Din pagina ofertei confirmi vacanța și îi poți invita pe cei care vin cu tine, fiecare cu camera lui.</p></li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <div class="in">
+    <span class="logo" aria-hidden="true"></span>
+    <p>Schiță de pagină: formularul nu trimite nimic și autentificarea cu Google e simulată. Platforma din spate: Tavio (nume de lucru). Harta: Natural Earth, prin world-atlas.</p>
+  </div>
+</footer>
+
+<script src="relief-data.js" onerror="void 0"></script>
+<script>
+(function(){
+  var D2R = Math.PI / 180, ZMAX = 16;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Zone și stațiuni. Exemplu; în versiunea reală vin din datele furnizorilor.
+  // resorts: [nume, lat, lon, zoom de la care apare]
+  var AREAS = [
+    {id:'egipt', name:'Marea Roșie', country:'Egipt', chip:'Egipt', grp:1, lat:26.6, lon:34.2, zoom:7, resorts:[
+      ['Hurghada',27.26,33.81,3], ['Sharm el-Sheikh',27.91,34.33,3], ['Marsa Alam',25.07,34.89,3],
+      ['Dahab',28.49,34.51,5], ['Safaga',26.75,33.94,5], ['El Gouna',27.4,33.68,6], ['Sahl Hasheesh',27.03,33.92,6.5]]},
+    {id:'creta', name:'Creta', country:'Grecia', chip:'Creta', grp:0, lat:35.25, lon:25.0, zoom:10, resorts:[
+      ['Heraklion',35.34,25.14,3.5], ['Chania',35.51,24.02,3.5], ['Rethymno',35.37,24.47,5],
+      ['Agios Nikolaos',35.19,25.72,5], ['Hersonissos',35.32,25.38,6.5]]},
+    {id:'turcia', name:'Riviera Turcă', country:'Turcia', chip:'Turcia', grp:0, lat:36.7, lon:30.0, zoom:7, resorts:[
+      ['Antalya',36.9,30.7,3], ['Alanya',36.54,32.0,4], ['Bodrum',37.03,27.43,4], ['Marmaris',36.85,28.27,4.5],
+      ['Kemer',36.6,30.56,5], ['Side',36.77,31.39,5], ['Belek',36.86,31.05,5.5]]},
+    {id:'bulgaria', name:'Litoralul bulgăresc', country:'Bulgaria', chip:'Bulgaria', grp:0, lat:43.0, lon:27.9, zoom:10, resorts:[
+      ['Sunny Beach',42.7,27.7,3.5], ['Nisipurile de Aur',43.28,28.04,4], ['Varna',43.2,27.92,5],
+      ['Nessebar',42.66,27.73,8], ['Albena',43.37,28.08,9]]},
+    {id:'mallorca', name:'Mallorca', country:'Spania', chip:'Mallorca', grp:0, lat:39.6, lon:2.95, zoom:14, resorts:[
+      ['Palma',39.57,2.65,4], ['Alcúdia',39.85,3.12,6], ['Cala d’Or',39.38,3.23,7], ['Magaluf',39.5,2.53,8]]},
+    {id:'madeira', name:'Madeira', country:'Portugalia', chip:'Madeira', grp:0, lat:32.75, lon:-16.95, zoom:16, resorts:[
+      ['Funchal',32.65,-16.91,6], ['Caniço',32.64,-16.84,10]]},
+    {id:'sicilia', name:'Sicilia', country:'Italia', chip:'Sicilia', grp:0, lat:37.6, lon:14.0, zoom:8, resorts:[
+      ['Palermo',38.12,13.36,4], ['Cefalù',38.04,14.02,6], ['Catania',37.5,15.09,5], ['Taormina',37.85,15.29,5], ['Siracusa',37.08,15.29,5]]},
+    {id:'croatia', name:'Dalmația', country:'Croația', chip:'Croația', grp:0, lat:43.4, lon:16.8, zoom:8, resorts:[
+      ['Dubrovnik',42.65,18.09,3.5], ['Split',43.51,16.44,3.5], ['Zadar',44.12,15.23,5], ['Makarska',43.3,17.02,6], ['Hvar',43.17,16.44,6]]},
+    {id:'cipru', name:'Cipru', country:'Cipru', chip:'Cipru', grp:0, lat:35.05, lon:33.2, zoom:10, resorts:[
+      ['Paphos',34.78,32.42,4], ['Limassol',34.68,33.04,4], ['Larnaca',34.92,33.62,4.5], ['Ayia Napa',34.99,34.0,4.5]]},
+    {id:'dubai', name:'Dubai', country:'Emiratele Arabe Unite', chip:'Dubai', grp:1, lat:25.1, lon:55.2, zoom:8, resorts:[
+      ['Abu Dhabi',24.47,54.37,4], ['Ras Al Khaimah',25.79,55.94,5], ['Sharjah',25.35,55.42,7]]},
+    {id:'zanzibar', name:'Zanzibar', country:'Tanzania', chip:'Zanzibar', grp:1, lat:-6.15, lon:39.3, zoom:14, resorts:[
+      ['Stone Town',-6.16,39.19,5], ['Nungwi',-5.73,39.3,6], ['Paje',-6.27,39.53,6]]},
+    {id:'maldive', name:'Maldive', country:'Maldive', chip:'Maldive', grp:1, lat:3.2, lon:73.2, zoom:5, resorts:[
+      ['Atolul Malé',4.18,73.51,4], ['Atolul Ari',3.85,72.85,5], ['Atolul Baa',5.2,73.0,5], ['Atolul Addu',0.63,73.15,5]]},
+    {id:'phuket', name:'Phuket', country:'Thailanda', chip:'Phuket', grp:1, lat:8.6, lon:99.2, zoom:7, resorts:[
+      ['Pattaya',12.93,100.88,4], ['Koh Samui',9.5,100.0,4.5], ['Krabi',8.06,98.91,5], ['Phi Phi',7.74,98.77,6],
+      ['Patong',7.9,98.3,8], ['Kata',7.82,98.3,9]]}
+  ];
+  var GROUPS = ['Europa și Turcia', 'Soare și în timpul iernii'];
+  var AIRPORTS = {OTP:[44.57,26.08], CLJ:[46.785,23.686], TSR:[45.81,21.34], IAS:[47.18,27.62], SBZ:[45.786,24.09],
+    SCV:[47.69,26.35], BCM:[46.52,26.91], CRA:[44.32,23.89], OMR:[47.025,21.9], TGM:[46.47,24.41]};
+  var TAGS = ['All inclusive', 'Prima linie la plajă', 'Liniștit', 'Potrivit pentru copii', 'Cu piscină'];
+
+  var ALL = [], BYID = {};
+  AREAS.forEach(function(a){
+    var ad = {id:a.id, kind:'area', name:a.name, country:a.country, chip:a.chip, lat:a.lat, lon:a.lon, zoom:a.zoom, zmin:0, area:a.id};
+    ALL.push(ad); BYID[a.id] = ad;
+    a.resorts.forEach(function(r, i){
+      var rd = {id:a.id + ':' + i, kind:'resort', name:r[0], country:a.country, areaName:a.name, lat:r[1], lon:r[2], zmin:r[3], area:a.id};
+      ALL.push(rd); BYID[rd.id] = rd;
+    });
+  });
+  function areaOf(d){ for(var i = 0; i < AREAS.length; i++) if(AREAS[i].id === d.area) return AREAS[i]; }
+  function where(d){
+    if(d.kind === 'resort') return d.areaName === d.country ? d.country : d.areaName + ', ' + d.country;
+    return d.country !== d.name ? d.country : '';
+  }
+  function label(d){ var w = where(d); return w ? d.name + ', ' + w : d.name; }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+  function fold(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+  // ---------- selecție ----------
+  var sel = null, airport = null;
+  var chipsEl = document.getElementById('chips');
+  AREAS.forEach(function(a){
+    var b = el('button', 'chip', a.chip);
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.dataset.id = a.id;
+    b.addEventListener('click', function(){ select(BYID[a.id]); });
+    chipsEl.appendChild(b);
+  });
+
+  // lista de destinații
+  var groupsEl = document.getElementById('groups'), idxBtns = [];
+  var nRes = ALL.filter(function(d){ return d.kind === 'resort'; }).length;
+  document.getElementById('dIntro').textContent = AREAS.length + ' zone și ' + nRes + ' de stațiuni în care trimitem cei mai mulți turiști. Nu e aici ce cauți? Scrie la preferințe, iar agentul caută și în afara listei.';
+  GROUPS.forEach(function(g, gi){
+    var wrap = el('div', 'group'); wrap.appendChild(el('h3', '', g));
+    var ul = el('ul', 'idx');
+    AREAS.filter(function(a){ return a.grp === gi; }).forEach(function(a){
+      var li = el('li'), n = el('div', 'n', a.name);
+      if(a.country !== a.name) n.appendChild(el('small', '', a.country));
+      li.appendChild(n);
+      li.appendChild(el('div', 'r', a.resorts.map(function(r){ return r[0]; }).join(', ')));
+      var b = el('button', '', 'Alege'); b.type = 'button'; b.dataset.id = a.id; b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', 'Alege ' + a.name);
+      b.addEventListener('click', function(){
+        select(BYID[a.id]);
+        document.querySelector('.stage').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'center'});
+      });
+      idxBtns.push(b); li.appendChild(b); ul.appendChild(li);
+    });
+    wrap.appendChild(ul); groupsEl.appendChild(wrap);
+  });
+
+  function renderDest(){
+    var box = document.getElementById('destBox');
+    box.textContent = '';
+    if(!sel){ box.classList.remove('on'); box.appendChild(el('p', '', 'Alege o destinație pe glob, din căutare sau din lista de destinații.')); return; }
+    box.classList.add('on');
+    var pc = el('div', 'postcard');
+    var st = el('div', 'stamp'); st.setAttribute('aria-hidden', 'true');
+    var inner = el('div'); inner.appendChild(el('i'));
+    inner.appendChild(document.createTextNode(Math.abs(sel.lat).toFixed(0) + '°' + (sel.lat >= 0 ? 'N' : 'S')));
+    inner.appendChild(el('br'));
+    inner.appendChild(document.createTextNode(Math.abs(sel.lon).toFixed(0) + '°' + (sel.lon >= 0 ? 'E' : 'V')));
+    st.appendChild(inner); pc.appendChild(st);
+    var tx = el('div'); tx.appendChild(el('p', 'pc-name', sel.name));
+    var w = where(sel); if(w) tx.appendChild(el('p', 'pc-meta', w));
+    pc.appendChild(tx); box.appendChild(pc);
+
+    var a = areaOf(sel), rs = el('div', 'pc-resorts');
+    rs.setAttribute('role', 'group'); rs.setAttribute('aria-label', 'Restrânge la o stațiune');
+    var all = el('button', '', 'Toată zona'); all.type = 'button';
+    all.setAttribute('aria-pressed', sel.kind === 'area' ? 'true' : 'false');
+    all.addEventListener('click', function(){ select(BYID[a.id], {keepFocus:true}); });
+    rs.appendChild(all);
+    a.resorts.forEach(function(r, i){
+      var b = el('button', '', r[0]); b.type = 'button';
+      b.setAttribute('aria-pressed', sel.id === a.id + ':' + i ? 'true' : 'false');
+      b.addEventListener('click', function(){ select(BYID[a.id + ':' + i], {keepFocus:true}); });
+      rs.appendChild(b);
+    });
+    box.appendChild(rs);
+  }
+
+  function select(d, o){
+    if(!d) return;
+    var prev = sel; sel = d; userTouched = true;
+    Array.prototype.forEach.call(chipsEl.children, function(c){ c.setAttribute('aria-pressed', c.dataset.id === d.area ? 'true' : 'false'); });
+    idxBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.id === d.area ? 'true' : 'false'); });
+    renderDest();
+    if(o && o.keepFocus){
+      var btns = document.querySelectorAll('.pc-resorts button');
+      for(var i = 0; i < btns.length; i++) if(btns[i].getAttribute('aria-pressed') === 'true') btns[i].focus();
+    }
+    var z = clamp(d.kind === 'area' ? d.zoom : Math.max(zoomT, 6), 1, ZMAX);
+    fly(d, z, !prev || prev.area !== d.area);
+  }
+
+  // ---------- căutare ----------
+  var q = document.getElementById('q'), qList = document.getElementById('qList'), qItems = [], qActive = -1;
+  function closeList(){ qList.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); qActive = -1; }
+  function renderList(){
+    var s = fold(q.value.trim());
+    qList.textContent = ''; qItems = []; qActive = -1;
+    if(!s){ closeList(); return; }
+    qItems = ALL.filter(function(d){ return fold(d.name).indexOf(s) > -1 || fold(d.country).indexOf(s) > -1; })
+      .sort(function(a, b){ return (fold(b.name).indexOf(s) === 0) - (fold(a.name).indexOf(s) === 0) || (a.kind === 'area' ? -1 : 1) - (b.kind === 'area' ? -1 : 1); })
+      .slice(0, 7);
+    if(!qItems.length){
+      var li = el('li', 'none', 'Nu avem încă „' + q.value.trim() + '” în listă. Scrie-o la preferințe și o caută agentul.');
+      qList.appendChild(li);
+    }
+    qItems.forEach(function(d, i){
+      var li = el('li'); li.id = 'q' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+      li.appendChild(el('b', '', d.name)); li.appendChild(el('span', '', d.kind === 'area' ? 'toată zona, ' + d.country : where(d)));
+      li.addEventListener('mousedown', function(e){ e.preventDefault(); pick(i); });
+      qList.appendChild(li);
+    });
+    qList.hidden = false; q.setAttribute('aria-expanded', 'true');
+  }
+  function mark(i){
+    qActive = i;
+    Array.prototype.forEach.call(qList.querySelectorAll('[role=option]'), function(li, j){ li.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    if(i > -1) q.setAttribute('aria-activedescendant', 'q' + i);
+  }
+  function pick(i){ var d = qItems[i]; if(!d) return; q.value = ''; closeList(); select(d); }
+  q.addEventListener('input', renderList);
+  q.addEventListener('blur', closeList);
+  q.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowDown'){ e.preventDefault(); if(qList.hidden) renderList(); mark(Math.min(qItems.length - 1, qActive + 1)); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); mark(Math.max(0, qActive - 1)); }
+    else if(e.key === 'Enter'){ e.preventDefault(); pick(qActive > -1 ? qActive : 0); }
+    else if(e.key === 'Escape'){ closeList(); }
+  });
+
+  // ---------- glob ----------
+  var cv = document.getElementById('globe'), ctx = cv.getContext('2d');
+  var mc = document.createElement('canvas'), mctx = mc.getContext('2d');
+  var W = 0, H = 0, dpr = 1;
+  var lon0 = reduce ? 24 : -40, tilt = 0.6, zoom = reduce ? 1 : 0.86, zoomT = 1, anim = null, flight = null;
+  var arcP = 1, arcAnim = null, userTouched = false;
+  var dragging = false, moved = 0, lx = 0, ly = 0, hover = null, pins = [];
+  var ptrs = {}, pinch = null, mapKey = '', lastT = 0;
+  var FONT = '"Figtree Variable",Figtree,system-ui,sans-serif';
+
+  var mapReady = false, proj = null, path = null, grat = null, data110 = null, data50 = null;
+  function prep(t){
+    return { land: topojson.feature(t, t.objects.land),
+      borders: topojson.mesh(t, t.objects.countries, function(a, b){ return a !== b; }) };
+  }
+  function loadMap(){
+    if(!window.d3 || !window.topojson){ document.getElementById('mapErr').hidden = false; return; }
+    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(t){
+        proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
+        path = d3.geoPath(proj, mctx);
+        grat = d3.geoGraticule10();
+        data110 = prep(t); mapReady = true; mapKey = '';
+        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
+          .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+          .then(function(t2){ data50 = prep(t2); mapKey = ''; })
+          .catch(function(){});
+      })
+      .catch(function(){ document.getElementById('mapErr').hidden = false; });
+  }
+
+  function resize(){
+    var r = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    mc.width = cv.width; mc.height = cv.height; mapKey = '';
+  }
+  if(window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
+
+  function project(lat, lon, alt){
+    var k = 1 + (alt || 0);
+    var la = lat * D2R, lo = (lon - lon0) * D2R;
+    var x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+    var y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
+    var z2 = z * Math.cos(tilt) + y * Math.sin(tilt);
+    return {x:x * k, y:y2 * k, z:z2 * k};
+  }
+  function radius(){ return Math.min(W, H) * 0.43 * zoom; }
+  function geoAt(px, py){
+    var R = radius(), x = (px - W/2) / R, y = (H/2 - py) / R, r2 = x*x + y*y;
+    if(r2 >= 1) return null;
+    var z2 = Math.sqrt(1 - r2), c = Math.cos(tilt), s = Math.sin(tilt);
+    var yy = y * c + z2 * s, zz = z2 * c - y * s;
+    return {lat: Math.asin(clamp(yy, -1, 1)) / D2R, lon: lon0 + Math.atan2(x, zz) / D2R};
+  }
+  function shortDiff(a, b){ return (((a - b) % 360) + 540) % 360 - 180; }
+  function circle(c, x, y, r){ c.beginPath(); c.arc(x, y, r, 0, 7); }
+  function pill(c, x, y, w, h){ c.beginPath(); if(c.roundRect) c.roundRect(x, y, w, h, h / 2); else c.rect(x, y, w, h); }
+  function ease(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+
+  // zbor cu camera: centrul vederii merge pe arcul mare spre destinație, zoom-ul se retrage și revine
+  function fly(d, z1, drawArc){
+    var from = [lon0, tilt / D2R], to = [d.lon, d.lat];
+    if(drawArc && airport){ arcP = 0; arcAnim = null; }
+    if(reduce){ lon0 = d.lon; tilt = clamp(d.lat * D2R, -1.25, 1.3); zoom = zoomT = z1; arcP = 1; flight = null; return; }
+    var dist = window.d3 ? d3.geoDistance(from, to) : 0.5;
+    flight = {from:from, to:to, z0:zoom, z1:z1, k:dist * 0.55, t:0, dur:1100 + dist * 700, arc: drawArc && !!airport,
+      ip: window.d3 ? d3.geoInterpolate(from, to) : null};
+    anim = null;
+  }
+  function stopFlight(){ if(flight){ flight = null; arcP = 1; } anim = null; }
+
+
+  // relief stilizat (opțional): textură echirectangulară din relief-data.js, eșantionată pe glob
+  var relTex = null, rc = document.createElement('canvas'), rctx = rc.getContext('2d');
+  if(window.RELIEF_DATA){
+    var rim = new Image();
+    rim.onload = function(){
+      var t = document.createElement('canvas'); t.width = rim.width; t.height = rim.height;
+      var tc = t.getContext('2d'); tc.drawImage(rim, 0, 0);
+      relTex = {w:rim.width, h:rim.height, d:tc.getImageData(0, 0, rim.width, rim.height).data}; mapKey = '';
+    };
+    rim.src = window.RELIEF_DATA;
+  }
+  function drawRelief(c, R, cx, cy, alpha){
+    var S = 0.5, x0 = Math.max(0, Math.floor(cx - R)), y0 = Math.max(0, Math.floor(cy - R));
+    var x1 = Math.min(W, Math.ceil(cx + R)), y1 = Math.min(H, Math.ceil(cy + R));
+    var w = Math.max(1, Math.ceil((x1 - x0) * S)), h = Math.max(1, Math.ceil((y1 - y0) * S));
+    if(rc.width !== w || rc.height !== h){ rc.width = w; rc.height = h; }
+    var img = rctx.createImageData(w, h), o = img.data, T = relTex.d, tw = relTex.w, th = relTex.h;
+    var cs = Math.cos(tilt), sn = Math.sin(tilt);
+    for(var j = 0; j < h; j++){
+      var py = y0 + (j + .5) / S, y = (cy - py) / R;
+      for(var i = 0; i < w; i++){
+        var px = x0 + (i + .5) / S, x = (px - cx) / R, r2 = x*x + y*y;
+        if(r2 >= 1) continue;
+        var z2 = Math.sqrt(1 - r2), yy = y * cs + z2 * sn, zz = z2 * cs - y * sn;
+        var lat = Math.asin(yy < -1 ? -1 : yy > 1 ? 1 : yy) / D2R, lon = lon0 + Math.atan2(x, zz) / D2R;
+        var u = (((lon + 180) / 360) % 1 + 1) % 1 * tw, v = (90 - lat) / 180 * (th - 1);
+        var u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0;
+        var u1 = (u0 + 1) % tw, v1 = Math.min(v0 + 1, th - 1); u0 = u0 % tw;
+        var a = (v0 * tw + u0) * 4, b = (v0 * tw + u1) * 4, d = (v1 * tw + u0) * 4, e = (v1 * tw + u1) * 4, q = (j * w + i) * 4;
+        for(var k = 0; k < 3; k++)
+          o[q + k] = (T[a + k] * (1 - fu) + T[b + k] * fu) * (1 - fv) + (T[d + k] * (1 - fu) + T[e + k] * fu) * fv;
+        o[q + 3] = 255;
+      }
+    }
+    rctx.putImageData(img, 0, 0);
+    c.save(); c.globalAlpha = alpha; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(rc, x0, y0, w / S, h / S); c.restore();
+  }
+
+  function drawMap(R, cx, cy){
+    var detail = (zoom >= 3 && data50) ? 50 : 110;
+    var key = [lon0.toFixed(3), tilt.toFixed(4), zoom.toFixed(3), Math.round(W), Math.round(H), dpr, mapReady ? 1 : 0, detail, relTex ? 1 : 0].join('|');
+    if(key === mapKey) return;
+    mapKey = key;
+    var c = mctx, g;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+
+    // umbra de sub glob și halo
+    if(zoom < 1.6){
+      c.save(); c.translate(cx, cy + R * 1.04); c.scale(1, 0.085);
+      g = c.createRadialGradient(0, 0, 0, 0, 0, R * 0.85);
+      g.addColorStop(0, 'rgba(14,52,64,.28)'); g.addColorStop(1, 'rgba(14,52,64,0)');
+      c.fillStyle = g; circle(c, 0, 0, R * 0.85); c.fill(); c.restore();
+    }
+    g = c.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.14);
+    g.addColorStop(0, 'rgba(110,200,212,.45)'); g.addColorStop(1, 'rgba(110,200,212,0)');
+    c.fillStyle = g; circle(c, cx, cy, R * 1.14); c.fill();
+
+    // ocean
+    g = c.createRadialGradient(cx - R*.38, cy - R*.42, R*.05, cx, cy, R);
+    g.addColorStop(0, '#C3EEF0'); g.addColorStop(.35, '#6CC6D2'); g.addColorStop(.8, '#2A8EA2'); g.addColorStop(1, '#1B6C80');
+    c.fillStyle = g; circle(c, cx, cy, R); c.fill();
+
+    if(mapReady){
+      var data = detail === 50 ? data50 : data110;
+      proj.scale(R).translate([cx, cy]).rotate([-lon0, -tilt / D2R]);
+      if(zoom < 5){ c.lineWidth = 0.6; c.strokeStyle = 'rgba(255,255,255,.22)'; c.beginPath(); path(grat); c.stroke(); }
+      c.beginPath(); path(data.land);
+      c.fillStyle = '#F3E2C0'; c.fill();
+      if(relTex && zoom < 9){
+        c.save(); c.beginPath(); path(data.land); c.clip();
+        drawRelief(c, R, cx, cy, clamp((9 - zoom) / 5, 0, 1));
+        c.restore();
+      }
+      c.lineWidth = zoom > 4 ? 1.1 : 0.8; c.strokeStyle = 'rgba(164,124,66,.55)'; c.stroke();
+      c.lineWidth = 0.6; c.strokeStyle = 'rgba(164,124,66,.38)';
+      c.beginPath(); path(data.borders); c.stroke();
+    }
+
+    // lumină și margine
+    g = c.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, R);
+    g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(8,40,52,.32)');
+    c.fillStyle = g; circle(c, cx, cy, R); c.fill();
+    c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,255,255,.75)'; circle(c, cx, cy, R); c.stroke();
+  }
+
+  function drawArc(R, cx, cy){
+    if(!sel || !airport || arcP <= 0 || !window.d3) return;
+    var a = AIRPORTS[airport], A = [a[1], a[0]], B = [sel.lon, sel.lat];
+    var dist = d3.geoDistance(A, B), ip = d3.geoInterpolate(A, B), h = Math.min(0.32, dist * 0.22 + 0.02);
+    var n = 72, last = null, pts = [];
+    for(var i = 0; i <= n; i++){
+      var t = i / n * arcP, g = ip(t), p = project(g[1], g[0], h * Math.sin(Math.PI * t));
+      var vis = p.z > 0 || p.x*p.x + p.y*p.y > 1;
+      pts.push({x:cx + R * p.x, y:cy - R * p.y, v:vis});
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.setLineDash([2, 7]); ctx.lineWidth = 2.6; ctx.strokeStyle = '#E31C79';
+    ctx.beginPath(); var down = false;
+    pts.forEach(function(p){ if(p.v){ if(!down){ ctx.moveTo(p.x, p.y); down = true; } else ctx.lineTo(p.x, p.y); } else down = false; });
+    ctx.stroke(); ctx.setLineDash([]);
+    last = pts[pts.length - 1];
+    if(arcP < 1 && last.v){ ctx.fillStyle = '#fff'; ctx.strokeStyle = '#E31C79'; ctx.lineWidth = 2; circle(ctx, last.x, last.y, 4.5); ctx.fill(); ctx.stroke(); }
+    // aeroportul
+    var ap = project(a[0], a[1]);
+    if(ap.z > 0.02){
+      var ax = cx + R * ap.x, ay = cy - R * ap.y;
+      ctx.fillStyle = '#0E3440'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; circle(ctx, ax, ay, 4.5); ctx.fill(); ctx.stroke();
+      ctx.font = '700 12px ' + FONT; var tw = ctx.measureText(airport).width + 14;
+      ctx.fillStyle = '#0E3440'; pill(ctx, ax - tw/2, ay + 9, tw, 20); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(airport, ax, ay + 23);
+    }
+    ctx.restore();
+  }
+
+  function draw(t){
+    var R = radius(), cx = W/2, cy = H/2;
+    drawMap(R, cx, cy);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(mc, 0, 0, W, H);
+    drawArc(R, cx, cy);
+
+    pins = [];
+    ALL.forEach(function(d){
+      var isSel = sel && sel.id === d.id;
+      var a = isSel ? 1 : (d.kind === 'area' ? clamp((6.5 - zoom) / 2.5, 0, 1) : clamp((zoom - d.zmin + 1) / 1.5, 0, 1));
+      if(a < 0.02) return;
+      var p = project(d.lat, d.lon);
+      if(p.z <= 0.05) return;
+      var sx = cx + R * p.x, sy = cy - R * p.y;
+      if(sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) return;
+      pins.push({d:d, sx:sx, sy:sy, z:p.z, a:a * clamp(p.z * 4, 0, 1), sel:!!isSel});
+    });
+    pins.sort(function(a, b){ return a.sel - b.sel || a.z - b.z; });
+
+    var pulse = (t / 1400) % 1;
+    pins.forEach(function(p){
+      var hv = hover && hover.id === p.d.id, area = p.d.kind === 'area';
+      ctx.globalAlpha = p.a;
+      if(p.sel){
+        if(!reduce){ ctx.strokeStyle = '#E31C79'; ctx.globalAlpha = (1 - pulse) * .9; ctx.lineWidth = 2; circle(ctx, p.sx, p.sy, 9 + pulse * 20); ctx.stroke(); ctx.globalAlpha = 1; }
+        ctx.fillStyle = '#E31C79'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; circle(ctx, p.sx, p.sy, 8); ctx.fill(); ctx.stroke();
+      } else if(area){
+        ctx.fillStyle = '#E31C79'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; circle(ctx, p.sx, p.sy, hv ? 7.5 : 6); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#E31C79'; ctx.lineWidth = 2.2; circle(ctx, p.sx, p.sy, hv ? 6 : 4.8); ctx.fill(); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    });
+
+    // etichete, fără suprapuneri
+    ctx.font = '600 13px ' + FONT; ctx.textAlign = 'center';
+    var cands = [];
+    pins.forEach(function(p){
+      var hv = hover && hover.id === p.d.id, area = p.d.kind === 'area';
+      var pri = p.sel ? 0 : (hv ? 1 : 2);
+      if(pri === 2){
+        if(p.a < 0.6) return;
+        if(area ? !(zoom >= 1.8 && zoom < 5) : zoom < 4.5) return;
+      }
+      cands.push({p:p, pri:pri, text: area ? p.d.chip : p.d.name});
+    });
+    cands.sort(function(a, b){ return a.pri - b.pri || b.p.z - a.p.z; });
+    var placed = [];
+    cands.forEach(function(c){
+      var w = ctx.measureText(c.text).width + 18, x = c.p.sx - w/2, y = c.p.sy - 38;
+      if(c.pri === 2){
+        for(var i = 0; i < placed.length; i++){
+          var q = placed[i];
+          if(x < q.x + q.w + 4 && x + w + 4 > q.x && y < q.y + 26 && y + 26 > q.y) return;
+        }
+      }
+      placed.push({x:x, y:y, w:w});
+      var dark = c.pri === 0;
+      ctx.fillStyle = 'rgba(14,52,64,.14)'; pill(ctx, x, y + 2, w, 24); ctx.fill();
+      ctx.fillStyle = dark ? '#E31C79' : '#fff'; pill(ctx, x, y, w, 24); ctx.fill();
+      ctx.fillStyle = dark ? '#fff' : '#0E3440'; ctx.fillText(c.text, c.p.sx, y + 16.5);
+    });
+  }
+
+  var zreset = document.getElementById('zreset'), resetShown = false;
+  function frame(t){
+    var dt = lastT ? Math.min(64, t - lastT) : 16; lastT = t;
+    lon0 = ((lon0 % 360) + 360) % 360;
+    if(flight){
+      flight.t = Math.min(1, flight.t + dt / flight.dur);
+      var e = ease(flight.t), c = flight.ip ? flight.ip(e) : flight.to;
+      lon0 = c[0]; tilt = clamp(c[1] * D2R, -1.25, 1.3);
+      zoom = zoomT = clamp(1 / ((1 - e) / flight.z0 + e / flight.z1 + 4 * flight.k * e * (1 - e)), 1, ZMAX);
+      if(flight.arc) arcP = e;
+      if(flight.t >= 1){ zoom = zoomT = flight.z1; arcP = 1; flight = null; }
+    } else if(anim){
+      var diff = shortDiff(anim.lon, lon0);
+      lon0 += diff * 0.08; tilt += (anim.tilt - tilt) * 0.08;
+      if(Math.abs(diff) < 0.05 && Math.abs(anim.tilt - tilt) < 0.002) anim = null;
+    } else if(!userTouched && !dragging && !reduce && zoomT <= 1.05){
+      lon0 += 0.03;
+    }
+    if(arcAnim){ arcP = Math.min(1, arcP + dt / 900); if(arcP >= 1) arcAnim = null; }
+    if(!flight){ zoom += (zoomT - zoom) * 0.14; if(Math.abs(zoomT - zoom) < 0.002) zoom = zoomT; }
+    var show = zoomT > 1.05;
+    if(show !== resetShown){ resetShown = show; zreset.hidden = !show; }
+    if(W > 0) draw(t);
+    requestAnimationFrame(frame);
+  }
+  if(!reduce) anim = {lon: 24, tilt: 0.62};
+
+  function pos(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+  function nearest(p, lim0){
+    var best = null, bd = 1e9;
+    pins.forEach(function(q){
+      if(q.a < 0.5) return;
+      var lim = lim0 || (q.d.kind === 'area' ? 20 : 15);
+      var d = Math.hypot(q.sx - p.x, q.sy - p.y);
+      if(d <= lim && d < bd){ bd = d; best = q.d; }
+    });
+    return best;
+  }
+  function count(){ return Object.keys(ptrs).length; }
+  function dist(){ var k = Object.keys(ptrs), a = ptrs[k[0]], b = ptrs[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+
+  cv.addEventListener('pointerdown', function(e){
+    var p = pos(e); ptrs[e.pointerId] = p; userTouched = true;
+    cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); cv.style.cursor = ''; stopFlight();
+    if(count() === 1){ dragging = true; moved = 0; lx = p.x; ly = p.y; }
+    else if(count() === 2){ pinch = {d: dist(), z: zoomT}; dragging = false; moved = 99; }
+  });
+  cv.addEventListener('pointermove', function(e){
+    var p = pos(e);
+    if(!ptrs[e.pointerId]){
+      if(e.pointerType === 'mouse'){ hover = nearest(p); cv.style.cursor = hover ? 'pointer' : ''; }
+      return;
+    }
+    ptrs[e.pointerId] = p;
+    if(count() >= 2 && pinch){ zoomT = zoom = clamp(pinch.z * dist() / pinch.d, 1, ZMAX); return; }
+    if(dragging){
+      var dx = p.x - lx, dy = p.y - ly; lx = p.x; ly = p.y; moved += Math.abs(dx) + Math.abs(dy);
+      var Rc = radius();
+      lon0 -= dx * 57.2958 / (Rc * Math.max(0.35, Math.cos(tilt)));
+      tilt = clamp(tilt + dy / Rc, -1.25, 1.3);
+    }
+  });
+  function release(e, allowClick){
+    if(!ptrs[e.pointerId]) return;
+    delete ptrs[e.pointerId];
+    var n = count();
+    if(n === 0){
+      cv.classList.remove('drag');
+      if(allowClick && dragging && moved < 6){ var d = nearest(pos(e)); if(d) select(d); }
+      dragging = false; pinch = null;
+    } else if(n === 1){
+      pinch = null; var k = Object.keys(ptrs)[0]; lx = ptrs[k].x; ly = ptrs[k].y; dragging = true; moved = 99;
+    }
+  }
+  cv.addEventListener('pointerup', function(e){ release(e, true); });
+  cv.addEventListener('pointercancel', function(e){ release(e, false); });
+  cv.addEventListener('pointerleave', function(){ hover = null; });
+
+  cv.addEventListener('wheel', function(e){
+    e.preventDefault(); stopFlight(); userTouched = true;
+    var f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015));
+    var nz = clamp(zoomT * f, 1, ZMAX);
+    if(nz > zoomT){
+      var g = geoAt(pos(e).x, pos(e).y);
+      if(g){ lon0 += shortDiff(g.lon, lon0) * 0.25; tilt = clamp(tilt + (g.lat * D2R - tilt) * 0.25, -1.25, 1.3); }
+    }
+    zoomT = nz;
+  }, {passive:false});
+
+  function zoomBy(f){ stopFlight(); userTouched = true; zoomT = clamp(zoomT * f, 1, ZMAX); }
+  function resetView(){ stopFlight(); zoomT = 1; anim = {lon: sel ? sel.lon : lon0, tilt: 0.6}; }
+  document.getElementById('zin').addEventListener('click', function(){ zoomBy(1.7); });
+  document.getElementById('zout').addEventListener('click', function(){ zoomBy(1 / 1.7); });
+  zreset.addEventListener('click', resetView);
+
+  cv.addEventListener('keydown', function(e){
+    var step = 8 / zoomT, k = e.key, used = true;
+    if(k === '+' || k === '=') zoomBy(1.5);
+    else if(k === '-' || k === '_') zoomBy(1 / 1.5);
+    else if(k === '0') resetView();
+    else if(k === 'ArrowLeft'){ stopFlight(); userTouched = true; lon0 -= step; }
+    else if(k === 'ArrowRight'){ stopFlight(); userTouched = true; lon0 += step; }
+    else if(k === 'ArrowUp'){ stopFlight(); userTouched = true; tilt = clamp(tilt + step * D2R, -1.25, 1.3); }
+    else if(k === 'ArrowDown'){ stopFlight(); userTouched = true; tilt = clamp(tilt - step * D2R, -1.25, 1.3); }
+    else if(k === 'Enter' || k === ' '){ var d = nearest({x:W/2, y:H/2}, 60); if(d) select(d); }
+    else used = false;
+    if(used) e.preventDefault();
+  });
+
+  // ---------- formular ----------
+  var counts = {a:2, c:0}, ages = [];
+  var agesEl = document.getElementById('ages');
+  function renderAges(){
+    while(ages.length < counts.c) ages.push('');
+    ages.length = counts.c;
+    agesEl.textContent = '';
+    ages.forEach(function(v, i){
+      var w = el('div'), id = 'age' + i;
+      var l = el('label', 'small', 'Vârsta copilului ' + (i + 1)); l.htmlFor = id;
+      var s = el('select'); s.id = id;
+      s.appendChild(new Option('Alege', ''));
+      s.appendChild(new Option('sub 2 ani', '0'));
+      for(var y = 2; y <= 17; y++) s.appendChild(new Option(y + ' ani', String(y)));
+      s.value = v;
+      s.addEventListener('change', function(){ ages[i] = s.value; s.removeAttribute('aria-invalid'); });
+      w.appendChild(l); w.appendChild(s); agesEl.appendChild(w);
+    });
+  }
+  function syncSteppers(){
+    document.getElementById('outA').textContent = counts.a;
+    document.getElementById('outC').textContent = counts.c;
+    Array.prototype.forEach.call(document.querySelectorAll('.stepper button'), function(b){
+      var k = b.dataset.t, d = Number(b.dataset.d), max = k === 'a' ? 9 : 6, min = k === 'a' ? 1 : 0;
+      b.disabled = d < 0 ? counts[k] <= min : counts[k] >= max;
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.stepper button'), function(b){
+    b.addEventListener('click', function(){
+      var k = b.dataset.t, max = k === 'a' ? 9 : 6, min = k === 'a' ? 1 : 0;
+      counts[k] = Math.max(min, Math.min(max, counts[k] + Number(b.dataset.d)));
+      syncSteppers(); if(k === 'c') renderAges();
+    });
+  });
+  syncSteppers();
+
+  var tagsEl = document.getElementById('tags');
+  TAGS.forEach(function(t){
+    var b = el('button', 'tag', t); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function(){ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+    tagsEl.appendChild(b);
+  });
+
+  var fromEl = document.getElementById('from');
+  fromEl.addEventListener('change', function(){
+    fromEl.removeAttribute('aria-invalid');
+    airport = AIRPORTS[fromEl.value] ? fromEl.value : null;
+    if(sel && airport && !flight){ arcP = reduce ? 1 : 0; arcAnim = !reduce; }
+  });
+
+  var d1 = document.getElementById('d1'), d2 = document.getElementById('d2');
+  var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  d1.min = d2.min = today.toISOString().slice(0,10);
+  d1.addEventListener('change', function(){ if(d1.value){ d2.min = d1.value; if(d2.value && d2.value < d1.value) d2.value = ''; } d1.removeAttribute('aria-invalid'); });
+  d2.addEventListener('change', function(){ d2.removeAttribute('aria-invalid'); });
+
+  var logged = false, login = document.getElementById('login');
+  login.addEventListener('click', function(){
+    logged = !logged;
+    login.setAttribute('aria-pressed', String(logged));
+    document.getElementById('loginTxt').textContent = logged ? 'Conectat cu Google' : 'Intră cu Google';
+    document.getElementById('contactFields').hidden = logged;
+    document.getElementById('googleNote').hidden = !logged;
+  });
+
+  function fmt(v){ return new Date(v + 'T12:00:00').toLocaleDateString('ro-RO', {day:'numeric', month:'long', year:'numeric'}); }
+  var err = document.getElementById('err');
+  function fail(msg, field){
+    err.textContent = msg;
+    if(field){ field.setAttribute('aria-invalid', 'true'); field.focus(); }
+  }
+
+  document.getElementById('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    Array.prototype.forEach.call(document.querySelectorAll('[aria-invalid]'), function(f){ f.removeAttribute('aria-invalid'); });
+    var name = document.getElementById('name'), reach = document.getElementById('reach');
+    if(!sel){ fail('Alege mai întâi o destinație, pe glob sau din căutare.'); q.focus(); return; }
+    if(!fromEl.value) return fail('Alege aeroportul de plecare.', fromEl);
+    if(!d1.value) return fail('Alege data plecării.', d1);
+    if(!d2.value) return fail('Alege data întoarcerii.', d2);
+    if(d2.value < d1.value) return fail('Întoarcerea trebuie să fie după plecare.', d2);
+    for(var i = 0; i < ages.length; i++) if(ages[i] === '') return fail('Alege vârsta fiecărui copil, ca să primești prețuri corecte.', document.getElementById('age' + i));
+    if(!logged){
+      if(!name.value.trim()) return fail('Scrie-ne numele tău.', name);
+      var r = reach.value.trim(), digits = r.replace(/\D/g, '');
+      if(!(/^\S+@\S+\.\S+$/.test(r) || digits.length >= 9)) return fail('Lasă un număr de telefon sau o adresă de email validă.', reach);
+    }
+    err.textContent = '';
+
+    var tags = Array.prototype.filter.call(tagsEl.children, function(b){ return b.getAttribute('aria-pressed') === 'true'; }).map(function(b){ return b.textContent; });
+    var notes = document.getElementById('notes').value.trim();
+    var ppl = counts.a + (counts.a === 1 ? ' adult' : ' adulți');
+    if(counts.c) ppl += ', ' + counts.c + (counts.c === 1 ? ' copil' : ' copii') + ' (' + ages.map(function(a){ return a === '0' ? 'sub 2 ani' : a + ' ani'; }).join(', ') + ')';
+    var rows = [
+      ['Destinație', label(sel)],
+      ['Plecare din', fromEl.options[fromEl.selectedIndex].text],
+      ['Perioadă', fmt(d1.value) + ' – ' + fmt(d2.value) + (document.getElementById('flex').checked ? ', flexibil ±3 zile' : '')],
+      ['Persoane', ppl],
+      ['Buget', document.querySelector('#budget input:checked').value + (document.querySelector('#budget input:checked').value === 'Nu știu încă' ? '' : ' de persoană')]
+    ];
+    var pref = tags.concat(notes ? [notes] : []).join('; ');
+    if(pref) rows.push(['Preferințe', pref]);
+    rows.push(['Contact', logged ? 'contul Google' : name.value.trim() + ', ' + reach.value.trim()]);
+
+    var dl = document.getElementById('summary'); dl.textContent = '';
+    rows.forEach(function(r){ dl.appendChild(el('dt', '', r[0])); dl.appendChild(el('dd', '', r[1])); });
+    document.getElementById('friendsStep').hidden = !document.getElementById('friends').checked;
+    document.getElementById('formView').hidden = true;
+    var dv = document.getElementById('doneView'); dv.hidden = false; dv.focus({preventScroll:true});
+    if(dv.getBoundingClientRect().top < 0) dv.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
+  });
+
+  document.getElementById('back').addEventListener('click', function(){
+    document.getElementById('doneView').hidden = true;
+    document.getElementById('formView').hidden = false;
+    fromEl.focus();
+  });
+
+  resize(); loadMap(); requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+(function(){
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, parent){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs) e.setAttribute(k, attrs[k]);
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+
+  // Imaginile: pune în "src" calea unei poze reale, de exemplu 'poze/plaja.jpg'.
+  // Cât timp src e gol, apare o ilustrație de rezervare, în culorile paginii.
+  // sky = [sus, jos], sun = [x, y, culoare] sau null, layers = [culoare, drum] de la spate spre față
+  var PICS = [
+    {t:'Plaje cu nisip fin', src:'', sky:['#9AD8E6','#FCEBCB'], sun:[190,52,'#FFD36B'],
+      layers:[['#2A8EA2','M0 104 L250 104 L250 150 L0 150Z'], ['#F1DFBC','M0 122 Q70 110 130 120 T250 114 L250 150 L0 150Z']]},
+    {t:'Munți și cabane', src:'', sky:['#BFD9EA','#F2F7F6'], sun:[200,40,'#FFF1C2'],
+      layers:[['#8FA9BD','M0 110 L55 52 L100 96 L150 40 L210 100 L250 76 L250 150 L0 150Z'], ['#3F6B5A','M0 128 Q60 108 120 124 T250 118 L250 150 L0 150Z']]},
+    {t:'Insule tropicale', src:'', sky:['#73D3C8','#E4F7F2'], sun:[60,46,'#FFE08A'],
+      layers:[['#2A8EA2','M0 112 L250 112 L250 150 L0 150Z'], ['#3F9C74','M150 114 Q170 84 196 104 Q214 90 230 112 Z'], ['#F1DFBC','M130 118 Q190 108 250 120 L250 150 L130 150Z']]},
+    {t:'Orașe de weekend', src:'', sky:['#F2A7C4','#FDE8F1'], sun:[52,56,'#FFF4D6'],
+      layers:[['#8B6B95','M0 150 L0 96 L22 96 L22 76 L44 76 L44 100 L66 100 L66 70 L92 70 L92 104 L118 104 L118 84 L146 84 L146 98 L172 98 L172 64 L200 64 L200 100 L226 100 L226 88 L250 88 L250 150Z'], ['#4A2F56','M0 150 L0 122 L40 122 L40 108 L78 108 L78 126 L120 126 L120 112 L170 112 L170 128 L212 128 L212 114 L250 114 L250 150Z']]},
+    {t:'Deșert și oaze', src:'', sky:['#F6C58A','#FDEBD2'], sun:[190,60,'#FFE9B0'],
+      layers:[['#E3A15D','M0 120 Q60 88 120 112 T250 100 L250 150 L0 150Z'], ['#C57E3A','M0 136 Q80 112 150 130 T250 124 L250 150 L0 150Z']]},
+    {t:'Litoral cu stânci', src:'', sky:['#9CCBE0','#E9F5FA'], sun:null,
+      layers:[['#2A8EA2','M0 100 L250 100 L250 150 L0 150Z'], ['#6B7D86','M0 150 L0 80 Q30 60 62 84 Q80 96 92 116 L110 150Z'], ['#FFFFFF','M0 108 Q30 100 60 108 T120 108 T180 108 T250 108 L250 114 L0 114Z']]},
+    {t:'Schi și zăpadă', src:'', sky:['#CFE3F2','#FFFFFF'], sun:[196,44,'#FFFFFF'],
+      layers:[['#A9C4DA','M0 112 L60 56 L112 106 L160 48 L226 110 L250 92 L250 150 L0 150Z'], ['#FFFFFF','M0 132 Q70 112 140 130 T250 122 L250 150 L0 150Z']]},
+    {t:'Sate pe malul mării', src:'', sky:['#FFD7A8','#FDE8F1'], sun:[54,50,'#FFF0C0'],
+      layers:[['#2A8EA2','M0 108 L250 108 L250 150 L0 150Z'], ['#E8836A','M20 108 L20 86 L52 74 L84 86 L84 108Z'], ['#F6E2C2','M96 108 L96 80 L130 66 L164 80 L164 108Z'], ['#D86A9A','M176 108 L176 90 L204 80 L232 90 L232 108Z']]},
+    {t:'Apus pe mare', src:'', sky:['#E6528E','#FFC27A'], sun:[125,98,'#FFE9A8'],
+      layers:[['#7B3F7E','M0 104 L250 104 L250 150 L0 150Z'], ['#4A2F56','M0 124 Q60 112 125 122 T250 118 L250 150 L0 150Z']]}
+  ];
+
+  // Ofertele: date de exemplu. "area" trebuie să fie una dintre zonele de pe glob.
+  var OFFERS = [
+    {area:'egipt',    t:'Marea Roșie',         s:'7 nopți · all inclusive', p:'de la 449 €',  g:['#F6C58A','#C57E3A']},
+    {area:'creta',    t:'Creta',               s:'7 nopți · mic dejun',     p:'de la 389 €',  g:['#9AD8E6','#2A8EA2']},
+    {area:'turcia',   t:'Riviera Turcă',       s:'7 nopți · all inclusive', p:'de la 429 €',  g:['#73D3C8','#2A8EA2']},
+    {area:'bulgaria', t:'Litoralul bulgăresc', s:'7 nopți · demipensiune',  p:'de la 299 €',  g:['#FFD7A8','#E8836A']},
+    {area:'cipru',    t:'Cipru',               s:'7 nopți · mic dejun',     p:'de la 469 €',  g:['#BFD9EA','#3F6B5A']},
+    {area:'dubai',    t:'Dubai',               s:'5 nopți · mic dejun',     p:'de la 659 €',  g:['#F2A7C4','#8B6B95']},
+    {area:'zanzibar', t:'Zanzibar',            s:'8 nopți · all inclusive', p:'de la 899 €',  g:['#73D3C8','#0E3440']},
+    {area:'maldive',  t:'Maldive',             s:'7 nopți · pensiune',      p:'de la 1290 €', g:['#9AD8E6','#0E3440']}
+  ];
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function track(host){ var t = document.createElement('div'); t.className = 'track'; host.appendChild(t); return t; }
+
+  // banda cu imagini; lista apare de două ori, ca mișcarea să se repete fără salt
+  var picsTrack = track(document.getElementById('bandPics'));
+  for(var copy = 0; copy < 2; copy++){
+    PICS.forEach(function(p, i){
+      var d = document.createElement('div'); d.className = 'pic';
+      if(p.src){
+        d.style.backgroundImage = 'url("' + p.src + '")';
+      } else {
+        var id = 'sky' + copy + '-' + i;
+        var svg = s('svg', {viewBox:'0 0 250 150', preserveAspectRatio:'xMidYMid slice', 'aria-hidden':'true'}, d);
+        var defs = s('defs', {}, svg);
+        var g = s('linearGradient', {id:id, x1:'0', y1:'0', x2:'0', y2:'1'}, defs);
+        s('stop', {offset:'0', 'stop-color':p.sky[0]}, g);
+        s('stop', {offset:'1', 'stop-color':p.sky[1]}, g);
+        s('rect', {width:'250', height:'150', fill:'url(#' + id + ')'}, svg);
+        if(p.sun) s('circle', {cx:p.sun[0], cy:p.sun[1], r:'20', fill:p.sun[2], opacity:'.95'}, svg);
+        p.layers.forEach(function(l){ s('path', {d:l[1], fill:l[0]}, svg); });
+      }
+      var c = document.createElement('span'); c.className = 'cap'; c.textContent = p.t; d.appendChild(c);
+      picsTrack.appendChild(d);
+    });
+  }
+
+  function goTo(areaId){
+    var chip = document.querySelector('.chip[data-id="' + areaId + '"]');
+    if(chip) chip.click();
+    var stage = document.querySelector('.stage');
+    if(stage) stage.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'center'});
+  }
+
+  // banda cu oferte speciale
+  var offTrack = track(document.getElementById('bandOffers'));
+  for(var cp = 0; cp < 2; cp++){
+    OFFERS.forEach(function(o){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'offer';
+      if(cp === 1){ b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; }
+      var th = document.createElement('div'); th.className = 'thumb';
+      th.style.backgroundImage = 'linear-gradient(135deg,' + o.g[0] + ',' + o.g[1] + ')'; b.appendChild(th);
+      var tx = document.createElement('div'); tx.className = 'tx';
+      var t = document.createElement('b'); t.textContent = o.t;
+      var sm = document.createElement('small'); sm.textContent = o.s;
+      tx.appendChild(t); tx.appendChild(sm); b.appendChild(tx);
+      var pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = o.p;
+      var tag = document.createElement('small'); tag.textContent = 'Ofertă specială'; pr.appendChild(tag);
+      b.appendChild(pr);
+      b.addEventListener('click', function(){ goTo(o.area); });
+      offTrack.appendChild(b);
+    });
+  }
+
+  // buton de oprit mișcarea
+  var mb = document.getElementById('motion');
+  mb.addEventListener('click', function(){
+    var on = document.body.classList.toggle('paused');
+    mb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    mb.textContent = on ? 'Pornește mișcarea' : 'Oprește mișcarea';
+  });
+})();
+</script>
+</body>
+</html>

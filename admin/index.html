@@ -106,6 +106,7 @@
   .fg input[type=text],.fg select{height:36px; border:1px solid var(--ink-3); border-radius:9px; padding:0 10px; background:#fff}
   .fhead{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap}
   .stw{position:relative}
+  .modal{position:fixed; inset:0; background:rgba(42,20,32,.45); display:flex; align-items:center; justify-content:center; z-index:20}
   .pop{position:absolute; right:0; top:calc(100% + 6px); z-index:8; width:300px; background:#fff; border-radius:14px; padding:14px; box-shadow:0 12px 40px rgba(42,20,32,.22)}
   .pop .opt{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; cursor:pointer; font-weight:600}
   .pop .opt:hover{background:var(--paper)}
@@ -173,10 +174,9 @@
         <div class="pop" id="stPop" role="dialog" aria-label="Schimbă starea" hidden>
           <b style="display:block;margin-bottom:8px">Schimbă starea cererii</b>
           <div id="stList"></div>
-          <div class="note" id="stWarn" style="margin:8px 0 0" hidden>După salvare, cererea trece la Rezervări și starea ei nu se mai poate schimba.</div>
-          <div class="field" style="margin:10px 0 8px"><label for="stWhy" style="font-size:.82rem">Motiv (opțional, apare în istoric)</label><input id="stWhy" placeholder="ex. turistul vrea alte hoteluri"></div>
+                    <div class="field" style="margin:10px 0 8px"><label for="stWhy" style="font-size:.82rem">Motiv (opțional, apare în istoric)</label><input id="stWhy" placeholder="ex. turistul vrea alte hoteluri"></div>
           <div class="row" style="justify-content:flex-end"><button class="btn s" id="stNo">Renunță</button><button class="btn p s" id="stOk">Salvează</button></div>
-        </div></div><button class="btn s" data-toast="Schiță: deschide conversația WhatsApp cu turistul">Scrie pe WhatsApp</button></div></div>
+        </div></div><button class="btn p s" id="wBook">✓ Am rezervat la operator</button><button class="btn s" data-toast="Schiță: deschide conversația WhatsApp cu turistul">Scrie pe WhatsApp</button></div></div>
       <div class="cols" style="gap:16px">
         <div class="card"><h3 style="margin-bottom:8px">Ce a cerut turistul</h3><div class="crit" id="wCrit"></div><div class="crit-note" id="wNote"></div></div>
         <div class="card"><h3 style="margin-bottom:8px">Istoric</h3><div class="hist" id="wHist"></div>
@@ -203,9 +203,19 @@
     </section>
 
     <!-- NOTIFICĂRI -->
+    <div class="modal" id="bkDlg" role="dialog" aria-modal="true" aria-labelledby="bkT" hidden><div class="card" style="width:min(440px,92vw)">
+      <h3 id="bkT">Confirmă rezervarea</h3>
+      <div class="field"><label for="bkHotel">Hotel rezervat</label><select id="bkHotel"></select></div>
+      <div class="field"><label for="bkRef">Număr rezervare la operator (opțional)</label><input id="bkRef" placeholder="ex. CT-123456"></div>
+      <label class="sw"><input type="checkbox" id="bkOk"> Am făcut rezervarea la operator, manual</label>
+      <div class="note">După confirmare, cererea iese din Cereri și trece la Rezervări active. Nu se mai poate muta înapoi.</div>
+      <div class="row" style="justify-content:flex-end"><button class="btn" id="bkNo">Renunță</button><button class="btn p" id="bkYes" disabled style="opacity:.5">Confirmă rezervarea</button></div>
+    </div></div>
+
     <section id="v-rezervari" hidden>
-      <div class="top"><div><h1>Rezervări</h1><p>Cererile care au devenit rezervări. Starea lor nu se mai schimbă. <span class="demo">date de exemplu</span></p></div></div>
-      <div class="card tbl"><table><thead><tr><th>Turist</th><th>Destinație</th><th>Perioadă</th><th>Hotel</th><th>Rezervată</th></tr></thead><tbody id="rezList"></tbody></table></div>
+      <div class="top"><div><h1>Rezervări</h1><p>Cererile pe care le-ai rezervat la operator. După întoarcerea turistului, rezervarea trece la arhivă. <span class="demo">date de exemplu</span></p></div></div>
+      <div class="filters" id="rzTabs"><button type="button" data-a="0" aria-pressed="true">Active</button><button type="button" data-a="1" aria-pressed="false">Arhivate</button></div>
+      <div class="card tbl"><table><thead><tr><th>Turist</th><th>Destinație</th><th>Perioadă</th><th>Hotel</th><th>Nr. operator</th><th>Rezervată</th><th></th></tr></thead><tbody id="rezList"></tbody></table></div>
     </section>
 
     <section id="v-notificari" hidden>
@@ -331,6 +341,9 @@
     {hotel:'Albena Family Resort', n:'Elena S.', d:'Litoralul bulgăresc', k:'x', w:'18–25 iun 2027', fr:'Alt aeroport sau flexibil', fx:'nu', a:2, ch:'2 copii (4, 9 ani)', b:'Sub 500 €', f:'All Inclusive, Loc de joacă pentru copii', x:'Mergem cu mașina', fr2:false, ct:'elena.s@exemplu.ro', c:'email', s:4, t:'săptămâna trecută', u:0,
       hist:[{k:'in', t:'acum 9 zile', x:'Cerere trimisă.'},{k:'out', t:'acum 8 zile', x:'Oferta 1 trimisă: Albena Family Resort.'},{k:'tur', a:'Elena S.', t:'acum 7 zile', x:'A ales Albena Family Resort.'},{k:'note', t:'acum 7 zile', x:'Rezervat la operator, confirmare primită.'}], sent:{0:1}, sel:{}}
   ];
+  REQ.push({hotel:'Zante Blue Bay', ref:'CT-208114', arch:1, n:'Dan C.', d:'Zakynthos, Grecia', k:'x', w:'10–17 aug 2026', fr:'București (OTP)', fx:'nu', a:2, ch:'', b:'500–1000 €', f:'Mic dejun, Prima linie la mare', x:'', fr2:false, ct:'dan.c@exemplu.ro', c:'Google', s:4, t:'iun 2026', rt:'iun 2026', u:0,
+    hist:[{k:'in', t:'mai 2026', x:'Cerere trimisă.'},{k:'out', t:'mai 2026', x:'Oferta 1 trimisă: Zante Blue Bay.'},{k:'note', t:'iun 2026', x:'Rezervat la operator.'},{k:'note', t:'aug 2026', x:'Rezervare arhivată după întoarcere.'}], sent:{}, sel:{}});
+  REQ[4].ref = 'CT-311907';
   // Hoteluri de exemplu, ca și cum ar veni din căutarea live la operator.
   function H(n,z,st,sc,bd,pp,op,com,fac,rec,col){ return {n:n,z:z,st:st,sc:sc,bd:bd,pp:pp,op:op,com:com,fac:fac,rec:rec,col:col}; }
   var HOT = {
@@ -402,12 +415,20 @@
     if(!box.children.length) box.innerHTML = '<div style="padding:20px;color:var(--ink-2)">Nicio cerere în această stare.</div>';
     drawRez();
   }
+  $$('#rzTabs button').forEach(function(b){ b.onclick = function(){ rzA = +b.dataset.a; $$('#rzTabs button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawRez(); }; });
   function hotelOf(r){ var m = 0, h = ''; Object.keys(r.sent).forEach(function(k){ if(r.sent[k] >= m && !(r.rej && r.rej[k])){ m = r.sent[k]; h = (HOT[r.k] || [])[k] ? HOT[r.k][k].n : ''; } }); return r.hotel || h || '—'; }
+  var rzA = 0;
   function drawRez(){
-    var rows = REQ.map(function(r, i){ return [r, i]; }).filter(function(x){ return x[0].s === 4; });
-    $('#bRez').textContent = rows.length;
-    $('#rezList').innerHTML = rows.length ? rows.map(function(x){ var r = x[0]; return '<tr style="cursor:pointer" onclick="location.hash=\'#/cerere/' + x[1] + '\'"><td><b>' + esc(r.n) + '</b></td><td>' + esc(r.d) + '</td><td>' + esc(r.w) + '</td><td>' + esc(hotelOf(r)) + '</td><td>' + esc(r.rt || r.t) + '</td></tr>'; }).join('') : '<tr><td colspan="5" style="color:var(--ink-2)">Nicio rezervare încă.</td></tr>';
+    var act = REQ.filter(function(r){ return r.s === 4 && !r.arch; }).length;
+    $('#bRez').textContent = act;
+    var rows = REQ.map(function(r, i){ return [r, i]; }).filter(function(x){ return x[0].s === 4 && !!x[0].arch === !!rzA; });
+    $('#rezList').innerHTML = rows.length ? rows.map(function(x){ var r = x[0];
+      return '<tr><td><a href="#/cerere/' + x[1] + '" style="color:inherit"><b>' + esc(r.n) + '</b></a></td><td>' + esc(r.d) + '</td><td>' + esc(r.w) + '</td><td>' + esc(hotelOf(r)) + '</td><td>' + esc(r.ref || '—') + '</td><td>' + esc(r.rt || r.t) + '</td><td>' +
+        (rzA ? '<span class="pill n">arhivată</span>' : '<button class="btn s" data-arch="' + x[1] + '">Arhivează</button>') + '</td></tr>'; }).join('')
+      : '<tr><td colspan="7" style="color:var(--ink-2)">' + (rzA ? 'Nicio rezervare arhivată.' : 'Nicio rezervare activă.') + '</td></tr>';
+    $$('[data-arch]').forEach(function(b){ b.onclick = function(){ var r = REQ[+b.dataset.arch]; r.arch = 1; r.hist.push({k:'note', t:'acum', x:'Rezervare arhivată.'}); drawRez(); toast('Mutată la arhivă'); }; });
   }
+
 
   // ---- pagina de lucru pe cerere ----
   var FACS = ['Piscină exterioară','Piscină pentru copii','Aqua park','Spa','Plajă privată','Prima linie la mare','Mini club','Loc de joacă pentru copii'];
@@ -465,9 +486,9 @@
     $('#wSub').innerHTML = 'Cont ' + esc(r.c) + ' · contact: <b>' + esc(r.ct) + '</b> · ' + r.t + ' <span class="demo">date de exemplu</span>';
     var done = r.s === 4;
     $('#wBack').href = done ? '#/rezervari' : '#/cereri'; $('#wBack').textContent = done ? '← Înapoi la rezervări' : '← Înapoi la cereri';
-    $('#wAdv').disabled = done; $('#wCaret').hidden = done; $('#wAdv').style.cursor = done ? 'default' : '';
+    $('#wAdv').disabled = done; $('#wCaret').hidden = done; $('#wBook').hidden = done; $('#wAdv').style.cursor = done ? 'default' : '';
     $('#wWs').hidden = done; $('#wDone').hidden = !done;
-    if(done) $('#wDone').innerHTML = '<div class="row" style="justify-content:space-between"><h3 style="margin:0">Rezervare</h3><span class="pill ok">rezervată</span></div><p style="margin:8px 0 0">Hotel: <b>' + esc(hotelOf(r)) + '</b>. Rezervarea a fost făcută de agent la operator. Starea nu se mai schimbă, iar cererea apare acum la Rezervări.</p>';
+    if(done) $('#wDone').innerHTML = '<div class="row" style="justify-content:space-between"><h3 style="margin:0">Rezervare</h3><span class="pill ' + (r.arch ? 'n">arhivată' : 'ok">activă') + '</span></div><p style="margin:8px 0 0">Hotel: <b>' + esc(hotelOf(r)) + '</b>' + (r.ref ? ' · nr. operator <b>' + esc(r.ref) + '</b>' : '') + '. Rezervarea a fost făcută de agent la operator. Apare la ' + (r.arch ? 'Rezervări arhivate' : 'Rezervări active') + '.</p>';
     $('#wStage').textContent = STAGES[r.s]; $('#wStage').className = 'pill ' + stagePill(r.s);
     var crit = [['Plecare din', r.fr],['Perioadă', r.w],['Flexibil', r.fx],['Persoane', r.a + ' adulți' + (r.ch ? ', ' + r.ch : '')],['Buget / persoană', r.b],['Preferințe', r.f]];
     if(r.fr2) crit.push(['Grup', 'vin și prieteni, fiecare cu camera lui']);
@@ -558,25 +579,39 @@
     toast('Schiță: turistul primește pe email linkul cu oferta ' + n);
   };
   $('#hAdd').onclick = function(){ var v = $('#hIn').value.trim(); if(!v) return; REQ[cur].hist.push({k:'note', t:'acum', x:v}); $('#hIn').value = ''; drawHist(); };
+  var dlg = $('#bkDlg');
+  $('#wBook').onclick = function(){
+    var r = REQ[cur], list = HOT[r.k] || [], ks = Object.keys(r.sent).filter(function(k){ return !(r.rej && r.rej[k]); });
+    var opts = ks.map(function(k){ return list[k] ? list[k].n : ''; }).filter(Boolean);
+    if(r.hotel && opts.indexOf(r.hotel) < 0) opts.unshift(r.hotel);
+    if(!opts.length) opts = list.map(function(h){ return h.n; });
+    $('#bkHotel').innerHTML = opts.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + '<option>Alt hotel</option>';
+    $('#bkRef').value = ''; $('#bkOk').checked = false; $('#bkYes').disabled = true; $('#bkYes').style.opacity = .5; dlg.hidden = false;
+  };
+  $('#bkOk').onchange = function(){ $('#bkYes').disabled = !this.checked; $('#bkYes').style.opacity = this.checked ? 1 : .5; };
+  $('#bkNo').onclick = function(){ dlg.hidden = true; };
+  $('#bkYes').onclick = function(){
+    var r = REQ[cur]; r.hotel = $('#bkHotel').value; r.ref = $('#bkRef').value.trim(); r.rt = 'azi';
+    r.hist.push({k:'note', t:'acum', x:'Rezervare confirmată la operator: ' + r.hotel + (r.ref ? ' (nr. ' + r.ref + ')' : '') + '. Cererea a trecut la Rezervări active.'});
+    r.s = 4; dlg.hidden = true; drawWork(); drawList(); route(); toast('Mutată la Rezervări active');
+  };
   var pop = $('#stPop');
   function closePop(){ pop.hidden = true; }
   $('#wAdv').onclick = function(e){
     e.stopPropagation(); if(!pop.hidden){ closePop(); return; }
     var r = REQ[cur]; if(r.s === 4) return;
-    $('#stList').innerHTML = STAGES.map(function(x, i){ return '<label class="opt"><input type="radio" name="st" value="' + i + '"' + (i === r.s ? ' checked' : '') + '>' + x + (i === r.s ? '<small>acum</small>' : i < r.s ? '<small>înapoi</small>' : '') + '</label>'; }).join('');
-    $('#stWhy').value = ''; $('#stWarn').hidden = true; pop.hidden = false;
-    $$('input[name=st]', pop).forEach(function(i){ i.onchange = function(){ $('#stWarn').hidden = i.value !== '4'; }; });
+    $('#stList').innerHTML = STAGES.slice(0, 4).map(function(x, i){ return '<label class="opt"><input type="radio" name="st" value="' + i + '"' + (i === r.s ? ' checked' : '') + '>' + x + (i === r.s ? '<small>acum</small>' : i < r.s ? '<small>înapoi</small>' : '') + '</label>'; }).join('');
+    $('#stWhy').value = ''; pop.hidden = false;
   };
   pop.onclick = function(e){ e.stopPropagation(); };
   document.addEventListener('click', closePop);
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePop(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closePop(); dlg.hidden = true; } });
   $('#stNo').onclick = closePop;
   $('#stOk').onclick = function(){
     var r = REQ[cur], c = $('input[name=st]:checked', pop), to = c ? +c.value : r.s, why = $('#stWhy').value.trim();
     closePop(); if(to === r.s) return;
     r.hist.push({k:'note', t:'acum', x:'Stare schimbată din „' + STAGES[r.s] + '” în „' + STAGES[to] + '”' + (to < r.s ? ' (înapoi)' : '') + '.' + (why ? ' Motiv: ' + why : '')});
-    if(to === 4){ r.rt = 'azi'; }
-    r.s = to; drawWork(); drawList(); toast(to === 4 ? 'Mutată la Rezervări' : 'Stare: ' + STAGES[to]);
+    r.s = to; drawWork(); drawList(); toast('Stare: ' + STAGES[to]);
   };
 
   // ---- notificări, oferte, setări ----

@@ -106,6 +106,12 @@
   .fg input[type=text],.fg select{height:36px; border:1px solid var(--ink-3); border-radius:9px; padding:0 10px; background:#fff}
   .fhead{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap}
   .stw{position:relative}
+  .tg{position:relative; display:inline-block; width:40px; height:22px; cursor:pointer}
+  .tg input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+  .tg i{position:absolute; inset:0; background:#D9CFD4; border-radius:999px; transition:.2s; pointer-events:none}
+  .tg i::after{content:''; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.2s}
+  .tg input:checked+i{background:var(--ok)} .tg input:checked+i::after{left:21px}
+  .tg input:focus-visible+i{outline:2px solid var(--brand); outline-offset:2px}
   .perm{display:grid; gap:2px; margin:6px 0 12px}
   .perm label{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:10px; cursor:pointer}
   .perm label:hover{background:var(--paper)}
@@ -292,7 +298,7 @@
       <div id="s1">
         <div class="cols" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px">
           <div class="card tbl"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Furnizori</h3><button class="btn s p" id="spAdd">+ Adaugă furnizor</button></div>
-            <table><thead><tr><th>Furnizor</th><th>Legătură</th><th>Stare</th><th>În căutări</th></tr></thead><tbody id="spList"></tbody></table>
+            <table><thead><tr><th>Activ</th><th>Furnizor</th><th>Legătură</th><th>Stare</th><th>În căutări</th></tr></thead><tbody id="spList"></tbody></table>
             <div class="info">Pentru furnizorii cu integrare pui doar <b>cheia</b> primită de la ei. Cheia se salvează criptat și nu se mai afișează. Furnizorii fără integrare îi ții aici pentru evidență: ofertele și rezervările la ei le faci manual.</div></div>
           <div class="card" id="spEdit"></div>
         </div>
@@ -573,8 +579,10 @@
     var r = REQ[cur], list = HOT[r.k] || [], pf = prefs(r), bg = budget(r.F.b);
     var fb = '', fs = r.F.st, so = r.F.sort, onlyB = r.F.onlyB, onlyAll = r.F.onlyAll;
     $('#wSrc').innerHTML = list.length ? 'Rezultate de la operatori (Cristian Tur) pentru ' + esc(r.F.when) + ', ' + esc(r.F.ppl) + '. Prețurile se verifică din nou la rezervare. Bifează hotelurile pe care le trimiți.' : '';
+    var offOps = SUP.filter(function(f){ return !f.on || (f.api && !f.srch); }).map(function(f){ return f.n; });
     var rows = list.map(function(h, i){ var m = pf.filter(function(p){ return hasPref(h, p); }).length; return {h:h, i:i, m:m}; }).filter(function(o){
       var h = o.h;
+      if(offOps.indexOf(h.op) > -1) return false;
       if(fb && h.bd !== fb) return false;
       if(h.st < fs) return false;
       if(onlyB && bg && (h.pp < bg[0] || h.pp > bg[1])) return false;
@@ -586,6 +594,7 @@
     rows.sort(cmp[so]);
     var box = $('#wList');
     if(!list.length){ box.innerHTML = '<div class="card empty">În schiță sunt hoteluri de exemplu doar pentru Hurghada, Antalya și Creta.</div>'; return; }
+    if(!rows.length && offOps.indexOf('Cristian Tur') > -1){ box.innerHTML = '<div class="card empty">Furnizorul Cristian Tur e inactiv sau scos din căutări, așa că ofertele lui nu apar. Îl reactivezi din Setări → Furnizori.</div>'; return; }
     if(!rows.length){ box.innerHTML = '<div class="card empty">Niciun hotel nu trece de filtre. Scoate „Doar în buget” sau coboară numărul de stele.</div>'; return; }
     box.innerHTML = rows.map(function(o){
       var h = o.h, on = r.sel[o.i] !== undefined, room = on ? r.sel[o.i] : 0;
@@ -720,14 +729,15 @@
     {n:'Operator B (exemplu)', sys:'Sphinx (MementoHub)', api:1, st:'nokey', key:0, on:1, srch:0, c:''},
     {n:'Transport local (exemplu)', sys:'', api:0, st:'man', key:0, on:1, srch:0, c:'office@exemplu.ro'}
   ];
-  var ST = {val:['warn','în așteptarea validării'], nokey:['bad','lipsește cheia'], ok:['ok','activ'], man:['n','fără integrare'], off:['n','dezactivat']};
+  var ST = {val:['warn','în așteptarea validării'], nokey:['bad','lipsește cheia'], ok:['ok','activ'], man:['n','fără integrare'], off:['n','inactiv']};
   var spSel = 0;
   function spState(f){ return !f.on ? 'off' : f.st; }
   function drawSup(){
     $('#spList').innerHTML = SUP.map(function(f, k){ var st = ST[spState(f)];
-      return '<tr data-sp="' + k + '" aria-selected="' + (k === spSel) + '" style="cursor:pointer"><td><b>' + esc(f.n) + '</b>' + (f.sys ? '<br><small style="color:var(--ink-2)">' + esc(f.sys) + '</small>' : '') + '</td><td>' + (f.api ? 'API' : 'manual') + '</td><td><span class="pill ' + st[0] + '">' + st[1] + '</span></td><td>' + (f.api ? (f.srch && f.on ? 'da' : 'nu') : '—') + '</td></tr>'; }).join('') ||
-      '<tr><td colspan="4" style="color:var(--ink-2)">Niciun furnizor. Adaugă primul.</td></tr>';
-    $$('#spList tr[data-sp]').forEach(function(tr){ tr.onclick = function(){ spSel = +tr.dataset.sp; drawSup(); }; });
+      return '<tr data-sp="' + k + '" aria-selected="' + (k === spSel) + '" style="cursor:pointer"><td><label class="tg" title="Activ / inactiv"><input type="checkbox" data-on="' + k + '"' + (f.on ? ' checked' : '') + ' aria-label="' + esc(f.n) + ' activ"><i></i></label></td><td><b>' + esc(f.n) + '</b>' + (f.sys ? '<br><small style="color:var(--ink-2)">' + esc(f.sys) + '</small>' : '') + '</td><td>' + (f.api ? 'API' : 'manual') + '</td><td><span class="pill ' + st[0] + '">' + st[1] + '</span></td><td>' + (f.api ? (f.srch && f.on ? 'da' : 'nu') : '—') + '</td></tr>'; }).join('') ||
+      '<tr><td colspan="5" style="color:var(--ink-2)">Niciun furnizor. Adaugă primul.</td></tr>';
+    $$('#spList tr[data-sp]').forEach(function(tr){ tr.onclick = function(e){ if(e.target.closest('.tg')) return; spSel = +tr.dataset.sp; drawSup(); }; });
+    $$('[data-on]').forEach(function(c){ c.onchange = function(){ var f = SUP[+c.dataset.on]; f.on = c.checked ? 1 : 0; drawSup(); toast(f.on ? f.n + ' e activ: ofertele lui apar din nou' : f.n + ' e inactiv: ofertele lui nu mai apar'); }; });
     var f = SUP[spSel], box = $('#spEdit');
     if(!f){ box.innerHTML = '<p class="empty">Alege un furnizor din listă.</p>'; return; }
     var st = ST[spState(f)];
@@ -742,7 +752,7 @@
     } else {
       h += '<p style="color:var(--ink-2);margin:4px 0 12px">Fără integrare. Ofertele și rezervările la el le faci manual.</p><div class="field"><label for="spCt">Contact</label><input id="spCt" value="' + esc(f.c) + '"></div>';
     }
-    h += '<div class="row" style="border-top:1px solid var(--line);padding-top:12px"><button class="btn s" id="spOn">' + (f.on ? 'Dezactivează' : 'Reactivează') + '</button><button class="btn s" id="spDel" style="color:var(--bad);border-color:var(--bad)">Șterge furnizorul</button></div>' +
+    h += '<div class="row" style="border-top:1px solid var(--line);padding-top:12px"><button class="btn s" id="spOn">' + (f.on ? 'Fă-l inactiv' : 'Fă-l activ') + '</button><button class="btn s" id="spDel" style="color:var(--bad);border-color:var(--bad)">Șterge furnizorul</button></div>' +
       '<div class="note" id="spDelC" hidden>Ștergi <b>' + esc(f.n) + '</b>' + (f.api ? ' și cheia lui' : '') + '? Rezervările făcute deja rămân în istoric. <div class="row" style="margin-top:8px"><button class="btn s" id="spDelN">Nu</button><button class="btn s p" id="spDelY">Da, șterge</button></div></div>';
     box.innerHTML = h;
     $$('[data-t2]', box).forEach(function(b){ b.onclick = function(){ toast(b.dataset.t2); }; });
@@ -750,7 +760,7 @@
     var sr = $('#spSr'); if(sr) sr.onchange = function(){ f.srch = this.checked ? 1 : 0; drawSup(); };
     var te = $('#spTest'); if(te) te.onclick = function(){ var r = $('#spTr'); r.textContent = 'Se testează…'; setTimeout(function(){ r.textContent = f.st === 'val' ? 'Simulare: cheia e primită, operatorul încă validează integrarea' : 'Simulare: conexiune reușită'; }, 700); };
     var ct = $('#spCt'); if(ct) ct.onchange = function(){ f.c = this.value; };
-    $('#spOn').onclick = function(){ f.on = f.on ? 0 : 1; drawSup(); toast(f.on ? 'Furnizor reactivat' : 'Furnizor dezactivat: nu mai apare în căutări'); };
+    $('#spOn').onclick = function(){ f.on = f.on ? 0 : 1; drawSup(); toast(f.on ? f.n + ' e activ: ofertele lui apar din nou' : f.n + ' e inactiv: ofertele lui nu mai apar'); };
     $('#spDel').onclick = function(){ $('#spDelC').hidden = false; };
     $('#spDelN').onclick = function(){ $('#spDelC').hidden = true; };
     $('#spDelY').onclick = function(){ SUP.splice(spSel, 1); spSel = 0; drawSup(); toast('Furnizor șters'); };

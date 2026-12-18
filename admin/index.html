@@ -96,8 +96,21 @@
   .tools select{height:36px; border:1px solid var(--ink-3); border-radius:9px; padding:0 8px; background:#fff}
   .tools label{display:flex; align-items:center; gap:6px; font-size:.9rem; font-weight:600}
   .tools input[type=checkbox]{width:17px; height:17px; accent-color:var(--brand)}
+  .fg{display:grid; grid-template-columns:120px 1fr; gap:10px 14px; align-items:center; font-size:.9rem}
+  .fg>b{color:var(--ink-2); font-weight:600}
+  .chips2{display:flex; flex-wrap:wrap; gap:6px}
+  .chips2 label{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-weight:600; cursor:pointer; background:#fff}
+  .chips2 label.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .chips2 label.t::after{content:'ales de turist'; font-size:.68rem; font-weight:700; background:var(--brand-soft); color:var(--brand-deep); border-radius:999px; padding:0 6px}
+  .chips2 input{position:absolute; opacity:0; pointer-events:none}
+  .fg input[type=text],.fg select{height:36px; border:1px solid var(--ink-3); border-radius:9px; padding:0 10px; background:#fff}
+  .fhead{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap}
+  .lnk{background:none; border:0; color:var(--brand-deep); font-weight:700; text-decoration:underline; padding:0}
+  .ck{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:.72rem; font-weight:700; color:var(--ink-2); cursor:pointer; min-width:56px}
+  .ck input{width:26px; height:26px; accent-color:var(--brand); cursor:pointer}
+  @media (max-width:980px){ .fg{grid-template-columns:1fr} .fg>b{margin-top:6px} }
   .src{font-size:.82rem; color:var(--ink-2); margin-bottom:10px}
-  .htl{display:grid; grid-template-columns:96px 1fr auto; gap:14px; padding:14px; border:1px solid var(--line); border-radius:14px; background:#fff; margin-bottom:10px}
+  .htl{display:grid; grid-template-columns:56px 96px 1fr auto; gap:14px; padding:14px; border:1px solid var(--line); border-radius:14px; background:#fff; margin-bottom:10px}
   .htl.on{border-color:var(--brand); box-shadow:0 0 0 2px var(--brand-soft)}
   .htl .ph{width:96px; height:78px; border-radius:10px}
   .htl h4{margin:0; font-family:var(--display); font-size:1.02rem}
@@ -119,7 +132,7 @@
   .ev.out{border-color:var(--brand)} .ev.tur{border-color:var(--info)} .ev.tur .t{background:var(--info-soft); border-radius:10px; padding:6px 10px; margin-top:2px} .ev.note{border-color:var(--warn)}
   .ev a,.ev button.lnk{color:var(--brand-deep); font-weight:700; background:none; border:0; padding:0; text-decoration:underline; font-size:.84rem}
   .empty{color:var(--ink-2); font-size:.88rem; padding:6px 0 10px}
-  @media (max-width:980px){ .ws{grid-template-columns:1fr} .ws-side{position:static} .htl{grid-template-columns:70px 1fr} .htl .ph{width:70px; height:60px} .htl .pr{grid-column:1/-1; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; text-align:left} }
+  @media (max-width:980px){ .ws{grid-template-columns:1fr} .ws-side{position:static} .htl{grid-template-columns:44px 70px 1fr} .htl .ph{width:70px; height:60px} .htl .pr{grid-column:1/-1; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; text-align:left} }
   @media (max-width:980px){ .app{grid-template-columns:1fr} aside{position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; border-right:0; border-bottom:1px solid var(--line)} aside .sp,aside .me{display:none} main{padding:18px 14px 50px} .split,.cols{grid-template-columns:1fr} dl.kv{grid-template-columns:120px 1fr} }
 </style>
 </head>
@@ -156,19 +169,13 @@
       </div>
       <div class="ws">
         <div>
-          <div class="tools">
-            <label>Masă <select id="fBoard"><option value="">oricare</option><option>All Inclusive</option><option>Ultra All Inclusive</option><option>Demipensiune</option><option>Mic dejun</option></select></label>
-            <label>Stele <select id="fStars"><option value="0">oricâte</option><option value="3">3+</option><option value="4" selected>4+</option><option value="5">5</option></select></label>
-            <label>Ordonează <select id="fSort"><option value="m">Potrivire cu cererea</option><option value="r">Recomandate de mine</option><option value="p">Preț crescător</option><option value="s">Nota Booking</option><option value="c">Comision</option></select></label>
-            <label><input type="checkbox" id="fBudget" checked> Doar în buget</label>
-            <label><input type="checkbox" id="fAll"> Doar cu toate preferințele</label>
-          </div>
+          <div class="card" id="wFilt" style="margin-bottom:14px"></div>
           <div class="src" id="wSrc"></div>
           <div id="wList"></div>
         </div>
         <div class="ws-side">
           <div class="card">
-            <h3 id="oTitle">Oferta pentru turist</h3>
+            <h3 id="oTitle">Oferta pentru turist</h3><p style="font-size:.84rem;color:var(--ink-2);margin:-6px 0 4px" id="oHint"></p>
             <div class="sel" id="oSel"></div>
             <div class="field"><label for="oMsg">Mesaj pentru turist</label><textarea id="oMsg"></textarea></div>
             <div class="acts" style="flex-direction:column"><button class="btn p" id="oSend">Trimite oferta</button><button class="btn" data-toast="Schiță: ciorna se salvează pe cerere">Salvează ciorna</button></div>
@@ -374,13 +381,49 @@
   }
 
   // ---- pagina de lucru pe cerere ----
+  var FACS = ['Piscină exterioară','Piscină pentru copii','Aqua park','Spa','Plajă privată','Prima linie la mare','Mini club','Loc de joacă pentru copii'];
+  var BUDS = ['Nu știu încă','Sub 500 €','500–1000 €','1000–2000 €','Peste 2000 €'];
   function budget(b){
     var m = b.match(/(\d+)\D+(\d+)/); if(m) return [+m[1], +m[2]];
     if(/Sub/.test(b)) return [0, +b.match(/\d+/)[0]];
     if(/Peste/.test(b)) return [+b.match(/\d+/)[0], 1e9];
     return null;
   }
-  function prefs(r){ return r.f.split(', '); }
+  function asked(r){ return r.f.split(', '); }
+  function initF(r){
+    var a = asked(r);
+    r.F = {from:r.fr, when:r.w, ppl:r.a + ' adulți' + (r.ch ? ', ' + r.ch : ''), b:r.b,
+      board:a.filter(function(x){ return BOARDS.indexOf(x) > -1; })[0] || '',
+      fac:a.filter(function(x){ return BOARDS.indexOf(x) < 0; }), st:0, sort:'m', onlyB:true, onlyAll:false};
+  }
+  function prefs(r){ return (r.F.board ? [r.F.board] : []).concat(r.F.fac); }
+  function drawFilt(){
+    var r = REQ[cur], F = r.F, a = asked(r), box = $('#wFilt');
+    function chip(name, val, on, isT, type){ return '<label class="' + (on ? 'on' : '') + (isT ? ' t' : '') + '"><input type="' + type + '" name="' + name + '" value="' + esc(val) + '"' + (on ? ' checked' : '') + '>' + esc(val) + '</label>'; }
+    var facs = FACS.concat(F.fac.filter(function(x){ return FACS.indexOf(x) < 0; }));
+    box.innerHTML = '<div class="fhead"><h3 style="margin:0">Criterii de căutare</h3><span style="font-size:.84rem;color:var(--ink-2)">Pornesc de la ce a ales ' + esc(r.n.split(' ')[0]) + '. Le poți schimba. <button class="lnk" id="fReset">Revino la cererea turistului</button></span></div>' +
+      '<div class="fg">' +
+      '<b>Plecare din</b><div class="row"><input type="text" id="fFrom" value="' + esc(F.from) + '"></div>' +
+      '<b>Perioadă</b><div class="row"><input type="text" id="fWhen" value="' + esc(F.when) + '"><input type="text" id="fPpl" value="' + esc(F.ppl) + '"><button class="btn s" id="fSearch">Caută din nou</button></div>' +
+      '<b>Buget / pers.</b><div class="chips2">' + BUDS.map(function(x){ return chip('fb', x, F.b === x, r.b === x, 'radio'); }).join('') + '</div>' +
+      '<b>Masă</b><div class="chips2">' + [''].concat(BOARDS).map(function(x){ return chip('fbd', x || 'oricare', F.board === x, x && a.indexOf(x) > -1, 'radio'); }).join('') + '</div>' +
+      '<b>Facilități</b><div class="chips2">' + facs.map(function(x){ return chip('ff', x, F.fac.indexOf(x) > -1, a.indexOf(x) > -1, 'checkbox'); }).join('') + '</div>' +
+      '<b>Stele</b><div class="chips2">' + [['0','oricâte'],['3','3+'],['4','4+'],['5','5']].map(function(x){ return '<label class="' + (F.st == x[0] ? 'on' : '') + '"><input type="radio" name="fst" value="' + x[0] + '"' + (F.st == x[0] ? ' checked' : '') + '>' + x[1] + '</label>'; }).join('') + '</div>' +
+      '<b>Afișare</b><div class="row" style="gap:14px"><select id="fSort"><option value="m">Potrivire cu criteriile</option><option value="r">Recomandate de mine</option><option value="p">Preț crescător</option><option value="s">Nota Booking</option><option value="c">Comision</option></select>' +
+      '<label class="sw" style="margin:0"><input type="checkbox" id="fBudget"' + (F.onlyB ? ' checked' : '') + '> Doar în buget</label><label class="sw" style="margin:0"><input type="checkbox" id="fAll"' + (F.onlyAll ? ' checked' : '') + '> Doar cu toate facilitățile</label></div>' +
+      '</div>';
+    $('#fSort').value = F.sort;
+    $$('input[name=fb]', box).forEach(function(i){ i.onchange = function(){ F.b = i.value; drawFilt(); drawHotels(); }; });
+    $$('input[name=fbd]', box).forEach(function(i){ i.onchange = function(){ F.board = i.value === 'oricare' ? '' : i.value; drawFilt(); drawHotels(); }; });
+    $$('input[name=ff]', box).forEach(function(i){ i.onchange = function(){ var k = F.fac.indexOf(i.value); if(k > -1) F.fac.splice(k, 1); else F.fac.push(i.value); drawFilt(); drawHotels(); }; });
+    $$('input[name=fst]', box).forEach(function(i){ i.onchange = function(){ F.st = +i.value; drawFilt(); drawHotels(); }; });
+    $('#fSort').onchange = function(){ F.sort = this.value; drawHotels(); };
+    $('#fBudget').onchange = function(){ F.onlyB = this.checked; drawHotels(); };
+    $('#fAll').onchange = function(){ F.onlyAll = this.checked; drawHotels(); };
+    ['fFrom','fWhen','fPpl'].forEach(function(id, k){ $('#' + id).onchange = function(){ F[['from','when','ppl'][k]] = this.value; }; });
+    $('#fSearch').onclick = function(){ toast('Schiță: căutare nouă la operator cu criteriile modificate'); };
+    $('#fReset').onclick = function(){ initF(r); drawFilt(); drawHotels(); };
+  }
   function hasPref(h, p){
     if(BOARDS.indexOf(p) > -1) return h.bd === p || (p === 'All Inclusive' && h.bd === 'Ultra All Inclusive');
     return h.fac.indexOf(p) > -1;
@@ -399,7 +442,16 @@
     var ppl = r.ppl || [[r.n, 'a trimis cererea', 'ok']];
     $('#wCrit').innerHTML += '<div style="flex-basis:100%"><span>Cine vede oferta:</span> ' + ppl.map(function(p){ return '<span class="pill ' + p[2] + '" title="' + esc(p[1]) + '">' + esc(p[0]) + ' · ' + esc(p[1]) + '</span>'; }).join(' ') + '</div>';
     $('#wNote').innerHTML = r.x ? '<span style="color:var(--ink-2)">A mai scris:</span> „' + esc(r.x) + '”' : '<span style="color:var(--ink-2)">Nu a mai scris nimic în plus.</span>';
-    drawHist(); drawHotels(); drawOffer();
+    if(!r.F) initF(r);
+    if(!r.pre){ r.pre = 1; if(!Object.keys(r.sent).length && r.s < 2) preselect(r); }
+    drawHist(); drawFilt(); drawHotels(); drawOffer();
+  }
+  function preselect(r){
+    var list = HOT[r.k] || [], pf = prefs(r), bg = budget(r.F.b);
+    list.map(function(h, i){ return {i:i, m:pf.filter(function(p){ return hasPref(h, p); }).length, h:h}; })
+      .filter(function(o){ return !bg || (o.h.pp >= bg[0] && o.h.pp <= bg[1]); })
+      .sort(function(a, b){ return b.m - a.m || b.h.rec - a.h.rec || a.h.pp - b.h.pp; })
+      .slice(0, 3).forEach(function(o){ r.sel[o.i] = 0; });
   }
   function drawHist(){
     var r = REQ[cur], W = {in:'Cerere', out:'Tu, către turist', tur:'Turistul', note:'Notă internă'};
@@ -415,9 +467,9 @@
     };
   }
   function drawHotels(){
-    var r = REQ[cur], list = HOT[r.k] || [], pf = prefs(r), bg = budget(r.b);
-    var fb = $('#fBoard').value, fs = +$('#fStars').value, so = $('#fSort').value, onlyB = $('#fBudget').checked, onlyAll = $('#fAll').checked;
-    $('#wSrc').innerHTML = list.length ? 'Căutare live la operatori (Cristian Tur) pentru ' + esc(r.w) + ', ' + pax(r) + ' persoane. Prețurile se verifică din nou la rezervare. <button class="lnk" style="background:none;border:0;color:var(--brand-deep);font-weight:700;text-decoration:underline;padding:0" id="reS">Caută din nou</button>' : '';
+    var r = REQ[cur], list = HOT[r.k] || [], pf = prefs(r), bg = budget(r.F.b);
+    var fb = '', fs = r.F.st, so = r.F.sort, onlyB = r.F.onlyB, onlyAll = r.F.onlyAll;
+    $('#wSrc').innerHTML = list.length ? 'Rezultate de la operatori (Cristian Tur) pentru ' + esc(r.F.when) + ', ' + esc(r.F.ppl) + '. Prețurile se verifică din nou la rezervare. Bifează hotelurile pe care le trimiți.' : '';
     var rows = list.map(function(h, i){ var m = pf.filter(function(p){ return hasPref(h, p); }).length; return {h:h, i:i, m:m}; }).filter(function(o){
       var h = o.h;
       if(fb && h.bd !== fb) return false;
@@ -439,25 +491,24 @@
       var hist = r.sent[o.i] ? '<span class="pill ' + (r.rej && r.rej[o.i] ? 'bad' : 'n') + '" style="font-size:.74rem">trimis în oferta ' + r.sent[o.i] + (r.rej && r.rej[o.i] ? ' · ' + esc(r.rej[o.i]) : '') + '</span> ' : '';
       var inB = bg && (h.pp < bg[0] || h.pp > bg[1]) ? ' <span class="tag x" style="text-decoration:none">în afara bugetului</span>' : '';
       var price = h.pp * ROOMS[room][1];
-      return '<div class="htl' + (on ? ' on' : '') + '"><div class="ph" style="background:linear-gradient(135deg,' + h.col + ',#2A1420)"></div>' +
+      return '<div class="htl' + (on ? ' on' : '') + '"><label class="ck"><input type="checkbox" data-pick="' + o.i + '"' + (on ? ' checked' : '') + ' aria-label="Trimite ' + esc(h.n) + '">' + (on ? 'în ofertă' : 'trimite') + '</label><div class="ph" style="background:linear-gradient(135deg,' + h.col + ',#2A1420)"></div>' +
         '<div><h4>' + esc(h.n) + ' <span style="color:#E9A84C;font-size:.9rem">' + '★'.repeat(h.st) + '</span></h4>' +
         '<div class="meta"><span class="score">' + h.sc.toFixed(1) + '</span>Booking · ' + esc(h.z) + ' · ' + esc(h.bd) + (h.rec ? ' · <b style="color:var(--brand-deep)">recomandat de tine</b>' : '') + '</div>' +
         hist + '<div class="tags">' + tags + extra + inB + '</div>' +
         '<div class="meta" style="margin:6px 0 0">Potrivire: <b>' + o.m + ' din ' + pf.length + '</b> · operator ' + esc(h.op) + ' · comision ' + h.com + '%</div></div>' +
         '<div class="pr"><div><span class="big">' + eur(price) + '</span><br><small>de persoană · total ' + eur(price * pax(r)) + '</small></div>' +
-        '<select data-room="' + o.i + '">' + ROOMS.map(function(x, k){ return '<option value="' + k + '"' + (k === room ? ' selected' : '') + '>' + x[0] + '</option>'; }).join('') + '</select>' +
-        '<button class="btn s' + (on ? '' : ' p') + '" data-pick="' + o.i + '">' + (on ? 'Scoate din ofertă' : 'Adaugă în ofertă') + '</button></div></div>';
+        '<select data-room="' + o.i + '">' + ROOMS.map(function(x, k){ return '<option value="' + k + '"' + (k === room ? ' selected' : '') + '>' + x[0] + '</option>'; }).join('') + '</select></div></div>';
     }).join('');
-    $$('[data-pick]', box).forEach(function(b){ b.onclick = function(){ var k = b.dataset.pick; if(r.sel[k] !== undefined) delete r.sel[k]; else r.sel[k] = +$('[data-room="' + k + '"]', box).value; drawHotels(); drawOffer(); }; });
+    $$('[data-pick]', box).forEach(function(b){ b.onchange = function(){ var k = b.dataset.pick; if(r.sel[k] !== undefined) delete r.sel[k]; else r.sel[k] = +$('[data-room="' + k + '"]', box).value; drawHotels(); drawOffer(); }; });
     $$('[data-room]', box).forEach(function(s){ s.onchange = function(){ var k = s.dataset.room; if(r.sel[k] !== undefined){ r.sel[k] = +s.value; drawOffer(); } drawHotels(); }; });
-    var rs = $('#reS'); if(rs) rs.onclick = function(){ toast('Schiță: căutare nouă la operator'); };
   }
   function offerNo(r){ var m = 0; Object.keys(r.sent).forEach(function(k){ m = Math.max(m, r.sent[k]); }); return m + 1; }
   function drawOffer(){
     var r = REQ[cur], list = HOT[r.k] || [], keys = Object.keys(r.sel), n = offerNo(r);
     $('#oTitle').textContent = 'Oferta ' + n + ' pentru ' + r.n;
-    $('#oSel').innerHTML = keys.length ? keys.map(function(k){ var h = list[k]; return '<div><span><b>' + esc(h.n) + '</b><br>' + ROOMS[r.sel[k]][0] + ' · ' + eur(h.pp * ROOMS[r.sel[k]][1]) + '/pers.</span><button data-rm="' + k + '" aria-label="Scoate">✕</button></div>'; }).join('') : '<p class="empty">Alege din listă hotelurile pe care vrei să i le trimiți.</p>';
-    $$('[data-rm]').forEach(function(b){ b.onclick = function(){ delete r.sel[b.dataset.rm]; drawHotels(); drawOffer(); }; });
+    $('#oHint').textContent = keys.length ? 'Se trimit doar hotelurile bifate.' : '';
+    $('#oSel').innerHTML = keys.length ? keys.map(function(k){ var h = list[k]; return '<div><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" checked data-rm="' + k + '" style="width:18px;height:18px;accent-color:var(--brand);margin-top:2px"><span><b>' + esc(h.n) + '</b><br>' + ROOMS[r.sel[k]][0] + ' · ' + eur(h.pp * ROOMS[r.sel[k]][1]) + '/pers.</span></label></div>'; }).join('') : '<p class="empty">Bifează în listă hotelurile pe care vrei să i le trimiți.</p>';
+    $$('[data-rm]').forEach(function(b){ b.onchange = function(){ delete r.sel[b.dataset.rm]; drawHotels(); drawOffer(); }; });
     var msg = $('#oMsg');
     if(!msg.dataset.for || msg.dataset.for !== cur + ':' + n){ msg.dataset.for = cur + ':' + n;
       var first = r.n.split(' ')[0];
@@ -475,7 +526,6 @@
   };
   $('#hAdd').onclick = function(){ var v = $('#hIn').value.trim(); if(!v) return; REQ[cur].hist.push({k:'note', t:'acum', x:v}); $('#hIn').value = ''; drawHist(); };
   $('#wAdv').onclick = function(){ var r = REQ[cur]; if(r.s < 4){ r.s++; r.hist.push({k:'note', t:'acum', x:'Stare schimbată în „' + STAGES[r.s] + '”.'}); drawWork(); drawList(); } };
-  ['#fBoard','#fStars','#fSort','#fBudget','#fAll'].forEach(function(id){ $(id).onchange = drawHotels; });
 
   // ---- notificări, oferte, setări ----
   function drawNot(){

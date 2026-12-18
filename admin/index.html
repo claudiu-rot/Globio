@@ -84,6 +84,42 @@
   .toast.on{opacity:1; transform:none}
   [hidden]{display:none!important}
   .tbl{overflow-x:auto}
+  /* pagina de lucru pe cerere */
+  .back{display:inline-block; color:var(--ink-2); text-decoration:none; font-weight:600; margin-bottom:8px}
+  .back:hover{color:var(--ink)}
+  .crit{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:.9rem}
+  .crit span{color:var(--ink-2)} .crit b{color:var(--ink)}
+  .crit-note{margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:.9rem}
+  .ws{display:grid; grid-template-columns:1fr 340px; gap:16px; align-items:start; margin-top:16px}
+  .ws-side{position:sticky; top:16px}
+  .tools{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-bottom:12px}
+  .tools select{height:36px; border:1px solid var(--ink-3); border-radius:9px; padding:0 8px; background:#fff}
+  .tools label{display:flex; align-items:center; gap:6px; font-size:.9rem; font-weight:600}
+  .tools input[type=checkbox]{width:17px; height:17px; accent-color:var(--brand)}
+  .src{font-size:.82rem; color:var(--ink-2); margin-bottom:10px}
+  .htl{display:grid; grid-template-columns:96px 1fr auto; gap:14px; padding:14px; border:1px solid var(--line); border-radius:14px; background:#fff; margin-bottom:10px}
+  .htl.on{border-color:var(--brand); box-shadow:0 0 0 2px var(--brand-soft)}
+  .htl .ph{width:96px; height:78px; border-radius:10px}
+  .htl h4{margin:0; font-family:var(--display); font-size:1.02rem}
+  .htl .meta{font-size:.84rem; color:var(--ink-2); margin:2px 0 6px}
+  .tags{display:flex; flex-wrap:wrap; gap:4px}
+  .tag{font-size:.76rem; font-weight:700; padding:1px 8px; border-radius:999px; background:#ECE7E9; color:var(--ink-2)}
+  .tag.y{background:var(--ok-soft); color:var(--ok)} .tag.x{background:var(--bad-soft); color:var(--bad); text-decoration:line-through}
+  .htl .pr{text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px; min-width:150px}
+  .htl .pr .big{font-family:var(--display); font-weight:700; font-size:1.2rem}
+  .htl .pr small{color:var(--ink-2); font-size:.8rem}
+  .htl .pr select{height:32px; border:1px solid var(--ink-3); border-radius:8px; font-size:.84rem; max-width:180px}
+  .score{display:inline-block; background:#003580; color:#fff; font-weight:700; font-size:.78rem; border-radius:6px 6px 6px 0; padding:1px 6px; margin-right:4px}
+  .sel{display:grid; gap:8px; margin:8px 0 12px}
+  .sel div{display:flex; justify-content:space-between; gap:8px; font-size:.88rem; padding:8px 10px; background:var(--paper); border-radius:10px}
+  .sel div button{border:0; background:none; color:var(--ink-2); font-weight:700; padding:0 2px}
+  .hist{display:grid; gap:8px; max-height:300px; overflow-y:auto}
+  .ev{border-left:3px solid var(--line); padding:2px 0 2px 10px; font-size:.88rem}
+  .ev .w{font-size:.76rem; font-weight:700; color:var(--ink-2); text-transform:uppercase; letter-spacing:.04em}
+  .ev.out{border-color:var(--brand)} .ev.tur{border-color:var(--info)} .ev.tur .t{background:var(--info-soft); border-radius:10px; padding:6px 10px; margin-top:2px} .ev.note{border-color:var(--warn)}
+  .ev a,.ev button.lnk{color:var(--brand-deep); font-weight:700; background:none; border:0; padding:0; text-decoration:underline; font-size:.84rem}
+  .empty{color:var(--ink-2); font-size:.88rem; padding:6px 0 10px}
+  @media (max-width:980px){ .ws{grid-template-columns:1fr} .ws-side{position:static} .htl{grid-template-columns:70px 1fr} .htl .ph{width:70px; height:60px} .htl .pr{grid-column:1/-1; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; text-align:left} }
   @media (max-width:980px){ .app{grid-template-columns:1fr} aside{position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; border-right:0; border-bottom:1px solid var(--line)} aside .sp,aside .me{display:none} main{padding:18px 14px 50px} .split,.cols{grid-template-columns:1fr} dl.kv{grid-template-columns:120px 1fr} }
 </style>
 </head>
@@ -105,9 +141,40 @@
     <section id="v-cereri" hidden>
       <div class="top"><div><h1>Cereri de la turiști</h1><p>Ce au cerut turiștii pe pagina agenției. <span class="demo">date de exemplu</span></p></div></div>
       <div class="filters" id="rf"></div>
-      <div class="split">
-        <div class="card" style="padding:6px 0"><div class="list" id="rlist"></div></div>
-        <div class="card" id="rdet"></div>
+      <div class="card" style="padding:6px 0"><div class="list" id="rlist"></div></div>
+    </section>
+
+    <!-- LUCRU PE CERERE -->
+    <section id="v-cerere" hidden>
+      <a class="back" href="#/cereri">← Înapoi la cereri</a>
+      <div class="top" style="margin-bottom:12px"><div><h1 id="wTitle"></h1><p id="wSub"></p></div><div class="row"><span class="pill b" id="wStage"></span><button class="btn s" id="wAdv"></button><button class="btn s" data-toast="Schiță: deschide conversația WhatsApp cu turistul">Scrie pe WhatsApp</button></div></div>
+      <div class="cols" style="gap:16px">
+        <div class="card"><h3 style="margin-bottom:8px">Ce a cerut turistul</h3><div class="crit" id="wCrit"></div><div class="crit-note" id="wNote"></div></div>
+        <div class="card"><h3 style="margin-bottom:8px">Istoric</h3><div class="hist" id="wHist"></div>
+          <div class="row" style="margin-top:10px"><input id="hIn" placeholder="Notă internă sau ce ți-a spus la telefon" style="flex:1;height:38px;border:1px solid var(--ink-3);border-radius:9px;padding:0 10px"><button class="btn s" id="hAdd">Adaugă</button></div>
+        </div>
+      </div>
+      <div class="ws">
+        <div>
+          <div class="tools">
+            <label>Masă <select id="fBoard"><option value="">oricare</option><option>All Inclusive</option><option>Ultra All Inclusive</option><option>Demipensiune</option><option>Mic dejun</option></select></label>
+            <label>Stele <select id="fStars"><option value="0">oricâte</option><option value="3">3+</option><option value="4" selected>4+</option><option value="5">5</option></select></label>
+            <label>Ordonează <select id="fSort"><option value="m">Potrivire cu cererea</option><option value="r">Recomandate de mine</option><option value="p">Preț crescător</option><option value="s">Nota Booking</option><option value="c">Comision</option></select></label>
+            <label><input type="checkbox" id="fBudget" checked> Doar în buget</label>
+            <label><input type="checkbox" id="fAll"> Doar cu toate preferințele</label>
+          </div>
+          <div class="src" id="wSrc"></div>
+          <div id="wList"></div>
+        </div>
+        <div class="ws-side">
+          <div class="card">
+            <h3 id="oTitle">Oferta pentru turist</h3>
+            <div class="sel" id="oSel"></div>
+            <div class="field"><label for="oMsg">Mesaj pentru turist</label><textarea id="oMsg"></textarea></div>
+            <div class="acts" style="flex-direction:column"><button class="btn p" id="oSend">Trimite oferta</button><button class="btn" data-toast="Schiță: ciorna se salvează pe cerere">Salvează ciorna</button></div>
+            <div class="info" style="margin-bottom:0">Turistul primește un link cu hotelurile alese. Dacă a invitat prieteni, ei văd aceeași ofertă după ce se înregistrează, iar comentariile lor apar aici, în istoric. Numele operatorului și informarea precontractuală le vede după ce alege hotelul și camerele.</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -211,17 +278,65 @@
   function $(s, r){ return (r || document).querySelector(s); }
   function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function eur(n){ return '€' + Math.round(n).toLocaleString('ro-RO'); }
   var toastEl = $('#toast'), tt;
   function toast(m){ toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(function(){ toastEl.classList.remove('on'); }, 2600); }
 
   var STAGES = ['nouă','în lucru','ofertă trimisă','de confirmat','rezervată'];
+  var BOARDS = ['All Inclusive','Ultra All Inclusive','Demipensiune','Mic dejun'];
+  var ROOMS = [['Dublă standard',1],['Dublă vedere la mare',1.12],['Family room',1.25]];
+
+  // Toate datele sunt de exemplu.
   var REQ = [
-    {n:'Ana M.', d:'Hurghada, Egipt', w:'12–19 iul 2027', p:'2 adulți', b:'1000–2000 €', f:'All Inclusive, Piscină exterioară, Spa', h:'Coral Sands Resort & Aqua Park', c:'Google', s:0, t:'acum 12 min', u:1},
-    {n:'Ioana P.', d:'Antalya, Turcia', w:'2–9 aug 2027', p:'2 adulți, 1 copil (6 ani)', b:'Peste 2000 €', f:'Ultra All Inclusive, Piscină pentru copii, Mini club', h:'Lara Crown Resort', c:'email', s:2, t:'ieri', u:0},
-    {n:'Radu T.', d:'Maldive', w:'10–20 sep 2027', p:'2 adulți', b:'Peste 2000 €', f:'Plajă privată, Spa', h:'Atoll Dream Resort', c:'Google', s:3, t:'acum 2 zile', u:1},
-    {n:'Mihai și prietenii', d:'Creta, Grecia', w:'grup · 3 camere', p:'3 adulți', b:'500–1000 €', f:'Prima linie la mare', h:'în vot', c:'Google', s:1, t:'acum 3 zile', u:0},
-    {n:'Elena S.', d:'Litoralul bulgăresc', w:'18–25 iun 2027', p:'2 adulți, 2 copii', b:'Sub 500 €', f:'All Inclusive, Loc de joacă pentru copii', h:'Albena Family Resort', c:'email', s:4, t:'săptămâna trecută', u:0}
+    {n:'Ana M.', d:'Hurghada, Egipt', k:'hrg', w:'12–19 iul 2027', fr:'București (OTP)', fx:'nu', a:2, ch:'', b:'1000–2000 €', f:'All Inclusive, Piscină exterioară, Spa', x:'Zbor direct, cameră cu vedere la mare', fr2:true, ppl:[['Ana M.','a trimis cererea','ok'],['Bianca (prietenă)','invitată prin link, nu s-a înregistrat încă','n']], ct:'ana.m@exemplu.ro', c:'Google', s:0, t:'acum 12 min', u:1,
+      hist:[{k:'in', t:'azi, 15:05', x:'Cerere trimisă de pe pagina agenției.'}], sent:{}, sel:{}},
+    {n:'Ioana P.', d:'Antalya, Turcia', k:'ayt', w:'2–9 aug 2027', fr:'Cluj-Napoca (CLJ)', fx:'da, ±3 zile', a:2, ch:'1 copil (6 ani)', b:'Peste 2000 €', f:'Ultra All Inclusive, Piscină pentru copii, Mini club', x:'', fr2:false, ct:'+40 7xx xxx xxx', c:'email', s:2, t:'ieri', u:0,
+      hist:[{k:'in', t:'ieri, 10:12', x:'Cerere trimisă de pe pagina agenției.'},
+            {k:'out', t:'ieri, 11:40', x:'Oferta 1 trimisă: Lara Crown Resort, Belek Garden Palace.'},
+            {k:'tur', t:'ieri, 18:02', a:'Ioana P.', x:'Lara Crown nu are tobogane, iar Belek e departe de plajă. Ceva cu aqua park, prima linie?'}],
+      sent:{0:1, 2:1}, rej:{0:'fără tobogane', 2:'departe de plajă'}, sel:{}},
+    {n:'Radu T.', d:'Maldive', k:'x', w:'10–20 sep 2027', fr:'București (OTP)', fx:'nu', a:2, ch:'', b:'Peste 2000 €', f:'Plajă privată, Spa', x:'Luna de miere', fr2:false, ct:'radu.t@exemplu.ro', c:'Google', s:3, t:'acum 2 zile', u:1,
+      hist:[{k:'in', t:'acum 4 zile', x:'Cerere trimisă.'},{k:'out', t:'acum 3 zile', x:'Oferta 1 trimisă: Atoll Dream Resort.'},{k:'tur', a:'Radu T.', t:'acum 2 zile', x:'A apăsat „Rezervă” pentru Atoll Dream Resort, vilă pe apă. Rezervarea o faci tu la operator.'}], sent:{0:1}, sel:{}},
+    {n:'Mihai și prietenii', d:'Creta, Grecia', k:'her', w:'grup · 3 camere', fr:'București (OTP)', fx:'da, ±3 zile', a:3, ch:'', b:'500–1000 €', f:'Prima linie la mare', x:'', fr2:true, ppl:[['Mihai','a trimis cererea','ok'],['Andrei','înregistrat, a votat','ok'],['Cristina','înregistrată, a votat','ok']], ct:'mihai@exemplu.ro', c:'Google', s:1, t:'acum 3 zile', u:0,
+      hist:[{k:'in', t:'acum 3 zile', x:'Cerere de grup trimisă. Mihai i-a invitat pe Andrei și Cristina.'},{k:'tur', a:'Andrei', t:'acum 2 zile', x:'Eu aș vrea neapărat prima linie, nu vreau să merg cu mașina la plajă.'},{k:'tur', a:'Cristina', t:'acum 2 zile', x:'Eu am cameră single, contează să fie sub 1.000 €.'}], sent:{}, sel:{}},
+    {n:'Elena S.', d:'Litoralul bulgăresc', k:'x', w:'18–25 iun 2027', fr:'Alt aeroport sau flexibil', fx:'nu', a:2, ch:'2 copii (4, 9 ani)', b:'Sub 500 €', f:'All Inclusive, Loc de joacă pentru copii', x:'Mergem cu mașina', fr2:false, ct:'elena.s@exemplu.ro', c:'email', s:4, t:'săptămâna trecută', u:0,
+      hist:[{k:'in', t:'acum 9 zile', x:'Cerere trimisă.'},{k:'out', t:'acum 8 zile', x:'Oferta 1 trimisă: Albena Family Resort.'},{k:'tur', a:'Elena S.', t:'acum 7 zile', x:'A ales Albena Family Resort.'},{k:'note', t:'acum 7 zile', x:'Rezervat la operator, confirmare primită.'}], sent:{0:1}, sel:{}}
   ];
+  // Hoteluri de exemplu, ca și cum ar veni din căutarea live la operator.
+  function H(n,z,st,sc,bd,pp,op,com,fac,rec,col){ return {n:n,z:z,st:st,sc:sc,bd:bd,pp:pp,op:op,com:com,fac:fac,rec:rec,col:col}; }
+  var HOT = {
+    hrg:[
+      H('Coral Sands Resort & Aqua Park','Sahl Hasheesh · prima linie',5,8.9,'All Inclusive',1290,'Cristian Tur',8,['Piscină exterioară','Spa','Plajă privată','Aqua park','Prima linie la mare'],1,'#E9A84C'),
+      H('Red Sea Palms','Makadi Bay · prima linie',5,9.1,'Ultra All Inclusive',1480,'Cristian Tur',7,['Piscină exterioară','Spa','Plajă privată','Prima linie la mare'],0,'#3FA7B5'),
+      H('Desert Rose Beach','Hurghada · 300 m de plajă',4,8.3,'All Inclusive',980,'Cristian Tur',9,['Piscină exterioară','Aqua park'],0,'#C9785A'),
+      H('Makadi Blue Lagoon','Makadi Bay · prima linie',4,8.6,'All Inclusive',1120,'Cristian Tur',6,['Piscină exterioară','Spa','Plajă privată','Prima linie la mare'],1,'#4C7FB8'),
+      H('Sunrise Garden Hurghada','Hurghada · 600 m de plajă',4,7.8,'All Inclusive',890,'Cristian Tur',10,['Piscină exterioară','Spa'],0,'#7BA05B'),
+      H('Albatros Bay Club','Sahl Hasheesh · prima linie',5,8.4,'Ultra All Inclusive',2150,'Cristian Tur',5,['Piscină exterioară','Spa','Plajă privată','Prima linie la mare'],0,'#8A6BB0'),
+      H('El Gouna Lagoon Hotel','El Gouna · 150 m de plajă',4,8.8,'Demipensiune',1050,'Cristian Tur',8,['Piscină exterioară','Spa'],0,'#D46A8C'),
+      H('Hurghada City Inn','Hurghada centru · 1,2 km de plajă',3,7.4,'Mic dejun',520,'Cristian Tur',12,['Piscină exterioară'],0,'#9A8F86')
+    ],
+    ayt:[
+      H('Lara Crown Resort','Lara · 400 m de plajă',5,8.7,'Ultra All Inclusive',1890,'Cristian Tur',7,['Piscină pentru copii','Mini club','Spa'],1,'#C9785A'),
+      H('Kundu Splash Resort','Kundu · prima linie',5,8.9,'Ultra All Inclusive',2240,'Cristian Tur',6,['Piscină pentru copii','Mini club','Aqua park','Plajă privată','Prima linie la mare'],0,'#3FA7B5'),
+      H('Belek Garden Palace','Belek · 1,5 km de plajă',5,8.5,'Ultra All Inclusive',2050,'Cristian Tur',8,['Piscină pentru copii','Mini club','Spa'],0,'#7BA05B'),
+      H('Side Aqua Family','Side · prima linie',5,9.0,'Ultra All Inclusive',2390,'Cristian Tur',5,['Piscină pentru copii','Mini club','Aqua park','Prima linie la mare'],1,'#4C7FB8'),
+      H('Lara Sun Club','Lara · prima linie',4,8.2,'All Inclusive',1620,'Cristian Tur',9,['Piscină pentru copii','Aqua park','Prima linie la mare'],0,'#E9A84C')
+    ],
+    her:[
+      H('Aegean Pearl Resort','Hersonissos · prima linie',4,8.5,'All Inclusive',860,'Cristian Tur',8,['Piscină exterioară','Prima linie la mare'],1,'#4C7FB8'),
+      H('Minoan Sun Beach','Malia · prima linie',4,8.2,'Demipensiune',790,'Cristian Tur',9,['Piscină exterioară','Prima linie la mare'],0,'#E9A84C'),
+      H('Olive Bay Hotel','Agios Nikolaos · 400 m de plajă',4,8.7,'Mic dejun',690,'Cristian Tur',10,['Piscină exterioară','Spa'],0,'#7BA05B'),
+      H('Cretan Blue Village','Stalis · prima linie',5,9.0,'All Inclusive',1180,'Cristian Tur',6,['Piscină exterioară','Spa','Prima linie la mare'],0,'#3FA7B5')
+    ],
+    x:[]
+  };
+
+  var cur = 0, flt = -1;
+
+  function counts(){
+    $('#bReq').textContent = REQ.filter(function(r){ return r.u; }).length;
+    $('#bNot').textContent = NOT.filter(function(n){ return n[2]; }).length;
+  }
   var NOT = [
     ['Cerere nouă de la Ana M. · Hurghada','acum 12 minute',1],
     ['Rezervare de confirmat: Radu T. · Maldive (ținută 18 h)','acum 2 ore',1],
@@ -235,12 +350,9 @@
     ['Riviera Turcă · ultra all inclusive','Turcia','520 €','15 mar 2027',true],
     ['Maldive · demipensiune','Maldive','2.650 €','—',false]
   ];
-  var cur = 0, flt = -1;
+  function stagePill(s){ return s === 0 ? 'b' : s === 3 ? 'warn' : s === 4 ? 'ok' : 'inf'; }
 
-  function counts(){
-    $('#bReq').textContent = REQ.filter(function(r){ return r.u; }).length;
-    $('#bNot').textContent = NOT.filter(function(n){ return n[2]; }).length;
-  }
+  // ---- lista de cereri ----
   function drawFilters(){
     var box = $('#rf'); box.innerHTML = '';
     [['Toate', -1]].concat(STAGES.map(function(x, i){ return [x, i]; })).forEach(function(f){
@@ -252,25 +364,120 @@
     var box = $('#rlist'); box.innerHTML = '';
     REQ.forEach(function(r, i){
       if(flt > -1 && r.s !== flt) return;
-      var d = document.createElement('div'); d.className = 'item' + (r.u ? ' unread' : ''); d.tabIndex = 0; d.setAttribute('aria-selected', i === cur ? 'true' : 'false');
-      d.innerHTML = '<div class="r1"><b>' + esc(r.n) + '</b><span class="pill ' + (r.s === 0 ? 'b' : r.s === 3 ? 'warn' : r.s === 4 ? 'ok' : 'inf') + '">' + STAGES[r.s] + '</span></div><div class="r2">' + esc(r.d) + ' · ' + esc(r.w) + ' · ' + r.t + '</div>';
-      function pick(){ cur = i; r.u = 0; counts(); drawList(); drawDetail(); }
-      d.onclick = pick; d.onkeydown = function(e){ if(e.key === 'Enter') pick(); }; box.appendChild(d);
+      var last = r.hist[r.hist.length - 1];
+      var d = document.createElement('a'); d.className = 'item' + (r.u ? ' unread' : ''); d.href = '#/cerere/' + i; d.style.color = 'inherit'; d.style.textDecoration = 'none';
+      d.innerHTML = '<div class="r1"><b>' + esc(r.n) + '</b><span class="pill ' + stagePill(r.s) + '">' + STAGES[r.s] + '</span></div><div class="r2">' + esc(r.d) + ' · ' + esc(r.w) + ' · ' + r.t + '</div>' +
+        (last.k === 'tur' ? '<div class="r2" style="color:var(--info)">' + esc(last.a || 'Turistul') + ' a răspuns: „' + esc(last.x) + '”</div>' : '');
+      box.appendChild(d);
     });
     if(!box.children.length) box.innerHTML = '<div style="padding:20px;color:var(--ink-2)">Nicio cerere în această stare.</div>';
   }
-  function drawDetail(){
-    var r = REQ[cur], box = $('#rdet');
-    var steps = STAGES.map(function(x, i){ return '<span class="' + (i < r.s ? 'done' : i === r.s ? 'cur' : '') + '">' + x + '</span>'; }).join('');
-    box.innerHTML = '<div class="row" style="justify-content:space-between"><h3 style="margin:0">' + esc(r.n) + '</h3><span class="pill n">cont ' + r.c + '</span></div>' +
-      '<div class="steps">' + steps + '</div>' +
-      '<dl class="kv"><dt>Destinație</dt><dd>' + esc(r.d) + '</dd><dt>Perioadă</dt><dd>' + esc(r.w) + '</dd><dt>Persoane</dt><dd>' + esc(r.p) + '</dd><dt>Buget</dt><dd>' + esc(r.b) + '</dd><dt>Hotel ales</dt><dd>' + esc(r.h) + '</dd><dt>Preferințe</dt><dd>' + esc(r.f) + '</dd></dl>' +
-      '<div class="field"><label>Notă internă</label><textarea placeholder="Vizibilă doar agenților"></textarea></div>' +
-      '<div class="acts"><button class="btn p" data-toast="Schiță: deschide conversația WhatsApp cu turistul">Scrie pe WhatsApp</button><button class="btn" id="adv">Mută la „' + (STAGES[r.s + 1] || 'rezervată') + '”</button><button class="btn" data-toast="Schiță: trimite oferta pe email">Trimite oferta</button></div>' +
-      (r.s === 3 ? '<div class="note">Turistul a apăsat „Rezervă”. Platforma nu a rezervat nimic: rezervarea o faci tu la operator.</div>' : '');
-    $$('[data-toast]', box).forEach(function(b){ b.onclick = function(){ toast(b.dataset.toast); }; });
-    $('#adv', box).onclick = function(){ if(r.s < 4){ r.s++; drawList(); drawDetail(); toast('Stare actualizată (schiță)'); } };
+
+  // ---- pagina de lucru pe cerere ----
+  function budget(b){
+    var m = b.match(/(\d+)\D+(\d+)/); if(m) return [+m[1], +m[2]];
+    if(/Sub/.test(b)) return [0, +b.match(/\d+/)[0]];
+    if(/Peste/.test(b)) return [+b.match(/\d+/)[0], 1e9];
+    return null;
   }
+  function prefs(r){ return r.f.split(', '); }
+  function hasPref(h, p){
+    if(BOARDS.indexOf(p) > -1) return h.bd === p || (p === 'All Inclusive' && h.bd === 'Ultra All Inclusive');
+    return h.fac.indexOf(p) > -1;
+  }
+  function pax(r){ return r.a + (r.ch ? parseInt(r.ch, 10) || 1 : 0); }
+
+  function drawWork(){
+    var r = REQ[cur];
+    $('#wTitle').textContent = r.n + ' · ' + r.d;
+    $('#wSub').innerHTML = 'Cont ' + esc(r.c) + ' · contact: <b>' + esc(r.ct) + '</b> · ' + r.t + ' <span class="demo">date de exemplu</span>';
+    $('#wStage').textContent = STAGES[r.s]; $('#wStage').className = 'pill ' + stagePill(r.s);
+    $('#wAdv').hidden = r.s >= 4; $('#wAdv').textContent = 'Mută la „' + (STAGES[r.s + 1] || '') + '”';
+    var crit = [['Plecare din', r.fr],['Perioadă', r.w],['Flexibil', r.fx],['Persoane', r.a + ' adulți' + (r.ch ? ', ' + r.ch : '')],['Buget / persoană', r.b],['Preferințe', r.f]];
+    if(r.fr2) crit.push(['Grup', 'vin și prieteni, fiecare cu camera lui']);
+    $('#wCrit').innerHTML = crit.map(function(c){ return '<div><span>' + c[0] + ':</span> <b>' + esc(c[1]) + '</b></div>'; }).join('');
+    var ppl = r.ppl || [[r.n, 'a trimis cererea', 'ok']];
+    $('#wCrit').innerHTML += '<div style="flex-basis:100%"><span>Cine vede oferta:</span> ' + ppl.map(function(p){ return '<span class="pill ' + p[2] + '" title="' + esc(p[1]) + '">' + esc(p[0]) + ' · ' + esc(p[1]) + '</span>'; }).join(' ') + '</div>';
+    $('#wNote').innerHTML = r.x ? '<span style="color:var(--ink-2)">A mai scris:</span> „' + esc(r.x) + '”' : '<span style="color:var(--ink-2)">Nu a mai scris nimic în plus.</span>';
+    drawHist(); drawHotels(); drawOffer();
+  }
+  function drawHist(){
+    var r = REQ[cur], W = {in:'Cerere', out:'Tu, către turist', tur:'Turistul', note:'Notă internă'};
+    var html = r.hist.slice().reverse().map(function(e){ return '<div class="ev ' + e.k + '"><div class="w">' + (e.a ? esc(e.a) + (e.a === r.n || r.n.indexOf(e.a) === 0 ? ' (a trimis cererea)' : ' (invitat de ' + esc(r.n.split(' ')[0]) + ')') : W[e.k]) + ' · ' + esc(e.t) + '</div><div class="t">' + esc(e.x) + '</div></div>'; }).join('');
+    var last = r.hist[r.hist.length - 1];
+    if(last.k === 'out') html = '<div class="ev"><button class="lnk" id="simTur">Schiță: simulează răspunsul turistului</button></div>' + html;
+    $('#wHist').innerHTML = html;
+    var sb = $('#simTur'); if(sb) sb.onclick = function(){
+      r.hist.push({k:'tur', a:r.n, t:'acum', x:'Nu prea ne plac: vrem neapărat tobogane și plajă cu nisip, nu ponton. Mai aveți altceva?'});
+      if(r.ppl && r.ppl[1]){ r.ppl[1][1] = 'înregistrată, a comentat'; r.ppl[1][2] = 'ok'; r.hist.push({k:'tur', a:r.ppl[1][0].split(' ')[0], t:'acum', x:'Sunt de acord cu toboganele. Spa-ul nu e obligatoriu pentru noi.'}); }
+      r.rej = r.rej || {}; Object.keys(r.sent).forEach(function(k){ if(!r.rej[k]) r.rej[k] = 'respins'; });
+      r.s = 1; drawWork(); drawList(); toast('Turistul a răspuns (simulare)');
+    };
+  }
+  function drawHotels(){
+    var r = REQ[cur], list = HOT[r.k] || [], pf = prefs(r), bg = budget(r.b);
+    var fb = $('#fBoard').value, fs = +$('#fStars').value, so = $('#fSort').value, onlyB = $('#fBudget').checked, onlyAll = $('#fAll').checked;
+    $('#wSrc').innerHTML = list.length ? 'Căutare live la operatori (Cristian Tur) pentru ' + esc(r.w) + ', ' + pax(r) + ' persoane. Prețurile se verifică din nou la rezervare. <button class="lnk" style="background:none;border:0;color:var(--brand-deep);font-weight:700;text-decoration:underline;padding:0" id="reS">Caută din nou</button>' : '';
+    var rows = list.map(function(h, i){ var m = pf.filter(function(p){ return hasPref(h, p); }).length; return {h:h, i:i, m:m}; }).filter(function(o){
+      var h = o.h;
+      if(fb && h.bd !== fb) return false;
+      if(h.st < fs) return false;
+      if(onlyB && bg && (h.pp < bg[0] || h.pp > bg[1])) return false;
+      if(onlyAll && o.m < pf.length) return false;
+      return true;
+    });
+    function rj(o){ return r.rej && r.rej[o.i] ? 1 : 0; }
+    var cmp = {m:function(a,b){ return rj(a) - rj(b) || b.m - a.m || b.h.rec - a.h.rec || a.h.pp - b.h.pp; }, r:function(a,b){ return b.h.rec - a.h.rec || b.m - a.m; }, p:function(a,b){ return a.h.pp - b.h.pp; }, s:function(a,b){ return b.h.sc - a.h.sc; }, c:function(a,b){ return b.h.com - a.h.com; }};
+    rows.sort(cmp[so]);
+    var box = $('#wList');
+    if(!list.length){ box.innerHTML = '<div class="card empty">În schiță sunt hoteluri de exemplu doar pentru Hurghada, Antalya și Creta.</div>'; return; }
+    if(!rows.length){ box.innerHTML = '<div class="card empty">Niciun hotel nu trece de filtre. Scoate „Doar în buget” sau coboară numărul de stele.</div>'; return; }
+    box.innerHTML = rows.map(function(o){
+      var h = o.h, on = r.sel[o.i] !== undefined, room = on ? r.sel[o.i] : 0;
+      var tags = pf.map(function(p){ return '<span class="tag ' + (hasPref(h, p) ? 'y' : 'x') + '">' + esc(p) + '</span>'; }).join('');
+      var extra = h.fac.filter(function(f){ return pf.indexOf(f) < 0; }).map(function(f){ return '<span class="tag">' + esc(f) + '</span>'; }).join('');
+      var hist = r.sent[o.i] ? '<span class="pill ' + (r.rej && r.rej[o.i] ? 'bad' : 'n') + '" style="font-size:.74rem">trimis în oferta ' + r.sent[o.i] + (r.rej && r.rej[o.i] ? ' · ' + esc(r.rej[o.i]) : '') + '</span> ' : '';
+      var inB = bg && (h.pp < bg[0] || h.pp > bg[1]) ? ' <span class="tag x" style="text-decoration:none">în afara bugetului</span>' : '';
+      var price = h.pp * ROOMS[room][1];
+      return '<div class="htl' + (on ? ' on' : '') + '"><div class="ph" style="background:linear-gradient(135deg,' + h.col + ',#2A1420)"></div>' +
+        '<div><h4>' + esc(h.n) + ' <span style="color:#E9A84C;font-size:.9rem">' + '★'.repeat(h.st) + '</span></h4>' +
+        '<div class="meta"><span class="score">' + h.sc.toFixed(1) + '</span>Booking · ' + esc(h.z) + ' · ' + esc(h.bd) + (h.rec ? ' · <b style="color:var(--brand-deep)">recomandat de tine</b>' : '') + '</div>' +
+        hist + '<div class="tags">' + tags + extra + inB + '</div>' +
+        '<div class="meta" style="margin:6px 0 0">Potrivire: <b>' + o.m + ' din ' + pf.length + '</b> · operator ' + esc(h.op) + ' · comision ' + h.com + '%</div></div>' +
+        '<div class="pr"><div><span class="big">' + eur(price) + '</span><br><small>de persoană · total ' + eur(price * pax(r)) + '</small></div>' +
+        '<select data-room="' + o.i + '">' + ROOMS.map(function(x, k){ return '<option value="' + k + '"' + (k === room ? ' selected' : '') + '>' + x[0] + '</option>'; }).join('') + '</select>' +
+        '<button class="btn s' + (on ? '' : ' p') + '" data-pick="' + o.i + '">' + (on ? 'Scoate din ofertă' : 'Adaugă în ofertă') + '</button></div></div>';
+    }).join('');
+    $$('[data-pick]', box).forEach(function(b){ b.onclick = function(){ var k = b.dataset.pick; if(r.sel[k] !== undefined) delete r.sel[k]; else r.sel[k] = +$('[data-room="' + k + '"]', box).value; drawHotels(); drawOffer(); }; });
+    $$('[data-room]', box).forEach(function(s){ s.onchange = function(){ var k = s.dataset.room; if(r.sel[k] !== undefined){ r.sel[k] = +s.value; drawOffer(); } drawHotels(); }; });
+    var rs = $('#reS'); if(rs) rs.onclick = function(){ toast('Schiță: căutare nouă la operator'); };
+  }
+  function offerNo(r){ var m = 0; Object.keys(r.sent).forEach(function(k){ m = Math.max(m, r.sent[k]); }); return m + 1; }
+  function drawOffer(){
+    var r = REQ[cur], list = HOT[r.k] || [], keys = Object.keys(r.sel), n = offerNo(r);
+    $('#oTitle').textContent = 'Oferta ' + n + ' pentru ' + r.n;
+    $('#oSel').innerHTML = keys.length ? keys.map(function(k){ var h = list[k]; return '<div><span><b>' + esc(h.n) + '</b><br>' + ROOMS[r.sel[k]][0] + ' · ' + eur(h.pp * ROOMS[r.sel[k]][1]) + '/pers.</span><button data-rm="' + k + '" aria-label="Scoate">✕</button></div>'; }).join('') : '<p class="empty">Alege din listă hotelurile pe care vrei să i le trimiți.</p>';
+    $$('[data-rm]').forEach(function(b){ b.onclick = function(){ delete r.sel[b.dataset.rm]; drawHotels(); drawOffer(); }; });
+    var msg = $('#oMsg');
+    if(!msg.dataset.for || msg.dataset.for !== cur + ':' + n){ msg.dataset.for = cur + ':' + n;
+      var first = r.n.split(' ')[0];
+      msg.value = n === 1 ? 'Bună, ' + first + '! Am ales câteva hoteluri pentru ' + r.d.split(',')[0] + ', ' + r.w + '. Spune-mi care îți place și verific disponibilitatea.' : 'Bună din nou, ' + first + '! Ținând cont de ce mi-ai scris, am găsit alte variante. Uită-te și spune-mi ce crezi.';
+    }
+    $('#oSend').disabled = !keys.length; $('#oSend').style.opacity = keys.length ? 1 : .5;
+    $('#oSend').textContent = keys.length ? 'Trimite oferta (' + keys.length + (keys.length === 1 ? ' hotel)' : ' hoteluri)') : 'Trimite oferta';
+  }
+  $('#oSend').onclick = function(){
+    var r = REQ[cur], list = HOT[r.k], keys = Object.keys(r.sel), n = offerNo(r); if(!keys.length) return;
+    keys.forEach(function(k){ r.sent[k] = n; });
+    r.hist.push({k:'out', t:'acum', x:'Oferta ' + n + ' trimisă: ' + keys.map(function(k){ return list[k].n; }).join(', ') + '. Mesaj: „' + $('#oMsg').value + '”'});
+    r.sel = {}; r.s = Math.max(r.s, 2); r.u = 0; counts(); drawWork(); drawList();
+    toast('Schiță: turistul primește pe email linkul cu oferta ' + n);
+  };
+  $('#hAdd').onclick = function(){ var v = $('#hIn').value.trim(); if(!v) return; REQ[cur].hist.push({k:'note', t:'acum', x:v}); $('#hIn').value = ''; drawHist(); };
+  $('#wAdv').onclick = function(){ var r = REQ[cur]; if(r.s < 4){ r.s++; r.hist.push({k:'note', t:'acum', x:'Stare schimbată în „' + STAGES[r.s] + '”.'}); drawWork(); drawList(); } };
+  ['#fBoard','#fStars','#fSort','#fBudget','#fAll'].forEach(function(id){ $(id).onchange = drawHotels; });
+
+  // ---- notificări, oferte, setări ----
   function drawNot(){
     var box = $('#nlist'); box.innerHTML = '';
     NOT.forEach(function(n){
@@ -286,15 +493,18 @@
   $('#test').onclick = function(){ var r = $('#testr'); r.textContent = 'Se testează…'; setTimeout(function(){ r.textContent = 'Simulare: conexiune reușită'; }, 700); };
   $$('[data-toast]').forEach(function(b){ b.addEventListener('click', function(){ toast(b.dataset.toast); }); });
 
+  var VIEWS = ['cereri','cerere','notificari','grupuri','oferte','setari'];
   function route(){
-    var k = (location.hash || '#/cereri').replace('#/', '');
-    if(['cereri','notificari','grupuri','oferte','setari'].indexOf(k) < 0) k = 'cereri';
-    ['cereri','notificari','grupuri','oferte','setari'].forEach(function(v){ $('#v-' + v).hidden = v !== k; });
-    $$('aside a').forEach(function(a){ a.setAttribute('aria-current', a.dataset.nav === k ? 'page' : 'false'); });
+    var parts = (location.hash || '#/cereri').replace('#/', '').split('/'), k = parts[0];
+    if(VIEWS.indexOf(k) < 0) k = 'cereri';
+    if(k === 'cerere'){ var i = parseInt(parts[1], 10); if(!(i >= 0 && i < REQ.length)){ k = 'cereri'; } else { cur = i; REQ[i].u = 0; counts(); drawList(); drawWork(); } }
+    VIEWS.forEach(function(v){ $('#v-' + v).hidden = v !== k; });
+    var nav = k === 'cerere' ? 'cereri' : k;
+    $$('aside a').forEach(function(a){ a.setAttribute('aria-current', a.dataset.nav === nav ? 'page' : 'false'); });
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
-  counts(); drawFilters(); drawList(); drawDetail(); drawNot(); route();
+  counts(); drawFilters(); drawList(); drawNot(); route();
 })();
 </script>
 </body>

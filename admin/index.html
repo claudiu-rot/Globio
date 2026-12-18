@@ -111,7 +111,7 @@
   .perm label:hover{background:var(--paper)}
   .perm input{width:18px; height:18px; accent-color:var(--brand); margin-top:2px; flex:none}
   .perm small{display:block; color:var(--ink-2); font-size:.8rem}
-  #uList tr{cursor:pointer} #uList tr[aria-selected=true] td{background:var(--brand-soft)}
+  #uList tr{cursor:pointer} #uList tr[aria-selected=true] td,#spList tr[aria-selected=true] td{background:var(--brand-soft)}
   .modal{position:fixed; inset:0; background:rgba(42,20,32,.45); display:flex; align-items:center; justify-content:center; z-index:20}
   .pop{position:absolute; right:0; top:calc(100% + 6px); z-index:8; width:300px; background:#fff; border-radius:14px; padding:14px; box-shadow:0 12px 40px rgba(42,20,32,.22)}
   .pop .opt{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; cursor:pointer; font-weight:600}
@@ -226,6 +226,16 @@
       <div class="row" style="justify-content:flex-end"><button class="btn" id="invNo">Renunță</button><button class="btn p" id="invYes">Trimite invitația</button></div>
     </div></div>
 
+    <div class="modal" id="spDlg" role="dialog" aria-modal="true" aria-labelledby="spT" hidden><div class="card" style="width:min(480px,92vw)">
+      <h3 id="spT">Adaugă furnizor</h3>
+      <div class="field"><label for="spPick">Furnizor</label><select id="spPick"></select><small id="spPickH"></small></div>
+      <div id="spMan" hidden>
+        <div class="field"><label for="spN">Nume furnizor</label><input id="spN"></div>
+        <div class="field"><label for="spC">Contact (persoană, telefon sau email)</label><input id="spC"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end"><button class="btn" id="spNo">Renunță</button><button class="btn p" id="spYes">Adaugă</button></div>
+    </div></div>
+
     <section id="v-rezervari" hidden>
       <div class="top"><div><h1>Rezervări</h1><p>Cererile pe care le-ai rezervat la operator. După întoarcerea turistului, rezervarea trece la arhivă. <span class="demo">date de exemplu</span></p></div></div>
       <div class="filters" id="rzTabs"><button type="button" data-a="0" aria-pressed="true">Active</button><button type="button" data-a="1" aria-pressed="false">Arhivate</button></div>
@@ -280,12 +290,11 @@
         <button role="tab" aria-selected="false" data-t="s5">Echipă</button>
       </div>
       <div id="s1">
-        <div class="info">Aici pui doar <b>cheia</b> pe care o primești de la operator. Se salvează criptat și nu se mai afișează.</div>
-        <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Cristian Tur (Sphinx)</h3><span class="pill warn">în așteptarea validării platformei</span></div>
-          <div class="field" style="margin-top:14px"><label>Cheie API Sphinx</label><div class="row"><input type="password" placeholder="lipește cheia primită de la Sphinx" style="flex:1"><button class="btn p" data-toast="Schiță: cheia se salvează criptat">Salvează cheia</button></div></div>
-          <div class="field"><label>IP fix al platformei Globio</label><div class="row"><input value="se completează după alegerea serverului" readonly style="flex:1"><button class="btn" data-toast="IP-ul apare aici după alegerea serverului">Copiază</button></div><small>Sphinx cere IP fix. E adresa platformei, nu a agenției, și o comunică Globio. Dacă furnizorul îți cere IP-ul, trimite-i-l pe acesta.</small></div>
-          <div class="note">Cheia începe să funcționeze după ce operatorul a validat integrarea Globio. Până atunci testăm noi, pe o instanță separată.</div>
-          <div class="row"><button class="btn" id="test">Testează conexiunea</button><span id="testr" style="color:var(--ink-2)"></span></div>
+        <div class="cols" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px">
+          <div class="card tbl"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Furnizori</h3><button class="btn s p" id="spAdd">+ Adaugă furnizor</button></div>
+            <table><thead><tr><th>Furnizor</th><th>Legătură</th><th>Stare</th><th>În căutări</th></tr></thead><tbody id="spList"></tbody></table>
+            <div class="info">Pentru furnizorii cu integrare pui doar <b>cheia</b> primită de la ei. Cheia se salvează criptat și nu se mai afișează. Furnizorii fără integrare îi ții aici pentru evidență: ofertele și rezervările la ei le faci manual.</div></div>
+          <div class="card" id="spEdit"></div>
         </div>
       </div>
       <div id="s2" hidden>
@@ -647,7 +656,7 @@
   };
   pop.onclick = function(e){ e.stopPropagation(); };
   document.addEventListener('click', closePop);
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closePop(); dlg.hidden = true; } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closePop(); dlg.hidden = true; $('#spDlg').hidden = true; $('#invDlg').hidden = true; } });
   $('#stNo').onclick = closePop;
   $('#stOk').onclick = function(){
     var r = REQ[cur], c = $('input[name=st]:checked', pop), to = c ? +c.value : r.s, why = $('#stWhy').value.trim();
@@ -669,7 +678,6 @@
 
   var tabs = $$('#tabs button');
   tabs.forEach(function(b){ b.onclick = function(){ tabs.forEach(function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); $('#' + x.dataset.t).hidden = x !== b; }); }; });
-  $('#test').onclick = function(){ var r = $('#testr'); r.textContent = 'Se testează…'; setTimeout(function(){ r.textContent = 'Simulare: conexiune reușită'; }, 700); };
   $$('[data-toast]').forEach(function(b){ b.addEventListener('click', function(){ toast(b.dataset.toast); }); });
 
   function drawTeam(){
@@ -700,6 +708,71 @@
     if(!isAdm() && (!$('#s1').hidden || !$('#s5').hidden)) tb[1].click();
     drawList(); drawTeam(); route();
   }
+  // ---- furnizori ----
+  // Catalogul vine de la platformă: fiecare operator nou are nevoie de un adaptor construit de Globio.
+  var CAT = [
+    {n:'Cristian Tur', sys:'Sphinx (MementoHub)', ready:1},
+    {n:'Operator B (exemplu)', sys:'Sphinx (MementoHub)', ready:1},
+    {n:'Operator C (exemplu)', sys:'alt sistem', ready:0}
+  ];
+  var SUP = [
+    {n:'Cristian Tur', sys:'Sphinx (MementoHub)', api:1, st:'val', key:1, on:1, srch:1, c:''},
+    {n:'Operator B (exemplu)', sys:'Sphinx (MementoHub)', api:1, st:'nokey', key:0, on:1, srch:0, c:''},
+    {n:'Transport local (exemplu)', sys:'', api:0, st:'man', key:0, on:1, srch:0, c:'office@exemplu.ro'}
+  ];
+  var ST = {val:['warn','în așteptarea validării'], nokey:['bad','lipsește cheia'], ok:['ok','activ'], man:['n','fără integrare'], off:['n','dezactivat']};
+  var spSel = 0;
+  function spState(f){ return !f.on ? 'off' : f.st; }
+  function drawSup(){
+    $('#spList').innerHTML = SUP.map(function(f, k){ var st = ST[spState(f)];
+      return '<tr data-sp="' + k + '" aria-selected="' + (k === spSel) + '" style="cursor:pointer"><td><b>' + esc(f.n) + '</b>' + (f.sys ? '<br><small style="color:var(--ink-2)">' + esc(f.sys) + '</small>' : '') + '</td><td>' + (f.api ? 'API' : 'manual') + '</td><td><span class="pill ' + st[0] + '">' + st[1] + '</span></td><td>' + (f.api ? (f.srch && f.on ? 'da' : 'nu') : '—') + '</td></tr>'; }).join('') ||
+      '<tr><td colspan="4" style="color:var(--ink-2)">Niciun furnizor. Adaugă primul.</td></tr>';
+    $$('#spList tr[data-sp]').forEach(function(tr){ tr.onclick = function(){ spSel = +tr.dataset.sp; drawSup(); }; });
+    var f = SUP[spSel], box = $('#spEdit');
+    if(!f){ box.innerHTML = '<p class="empty">Alege un furnizor din listă.</p>'; return; }
+    var st = ST[spState(f)];
+    var h = '<div class="row" style="justify-content:space-between"><h3 style="margin:0">' + esc(f.n) + '</h3><span class="pill ' + st[0] + '">' + st[1] + '</span></div>';
+    if(f.api){
+      h += '<p style="color:var(--ink-2);margin:4px 0 12px">Integrare prin ' + esc(f.sys) + '</p>' +
+        '<div class="field"><label for="spKey">Cheie API</label><div class="row"><input type="password" id="spKey" placeholder="' + (f.key ? 'cheie salvată · lipește alta ca s-o înlocuiești' : 'lipește cheia primită de la furnizor') + '" style="flex:1"><button class="btn p" id="spKeyS">Salvează cheia</button></div></div>' +
+        '<div class="field"><label>IP fix al platformei Globio</label><div class="row"><input value="se completează după alegerea serverului" readonly style="flex:1"><button class="btn" data-t2="IP-ul apare aici după alegerea serverului">Copiază</button></div><small>E adresa platformei, aceeași pentru toți furnizorii. Dacă furnizorul îți cere IP-ul, trimite-i-l pe acesta.</small></div>' +
+        (f.st === 'val' ? '<div class="note">Cheia începe să funcționeze după ce operatorul validează integrarea Globio. Până atunci testăm noi, pe o instanță separată.</div>' : '') +
+        '<label class="sw"><input type="checkbox" id="spSr"' + (f.srch ? ' checked' : '') + (f.key && f.on ? '' : ' disabled') + '> Include în căutările de hoteluri</label>' +
+        '<div class="row" style="margin:8px 0 14px"><button class="btn s" id="spTest"' + (f.key ? '' : ' disabled') + '>Testează conexiunea</button><span id="spTr" style="color:var(--ink-2);font-size:.88rem"></span></div>';
+    } else {
+      h += '<p style="color:var(--ink-2);margin:4px 0 12px">Fără integrare. Ofertele și rezervările la el le faci manual.</p><div class="field"><label for="spCt">Contact</label><input id="spCt" value="' + esc(f.c) + '"></div>';
+    }
+    h += '<div class="row" style="border-top:1px solid var(--line);padding-top:12px"><button class="btn s" id="spOn">' + (f.on ? 'Dezactivează' : 'Reactivează') + '</button><button class="btn s" id="spDel" style="color:var(--bad);border-color:var(--bad)">Șterge furnizorul</button></div>' +
+      '<div class="note" id="spDelC" hidden>Ștergi <b>' + esc(f.n) + '</b>' + (f.api ? ' și cheia lui' : '') + '? Rezervările făcute deja rămân în istoric. <div class="row" style="margin-top:8px"><button class="btn s" id="spDelN">Nu</button><button class="btn s p" id="spDelY">Da, șterge</button></div></div>';
+    box.innerHTML = h;
+    $$('[data-t2]', box).forEach(function(b){ b.onclick = function(){ toast(b.dataset.t2); }; });
+    var ks = $('#spKeyS'); if(ks) ks.onclick = function(){ if(!$('#spKey').value){ toast('Lipește întâi cheia'); return; } f.key = 1; if(f.st === 'nokey') f.st = f.n === 'Cristian Tur' ? 'val' : 'ok'; f.srch = 1; drawSup(); toast('Schiță: cheia se salvează criptat'); };
+    var sr = $('#spSr'); if(sr) sr.onchange = function(){ f.srch = this.checked ? 1 : 0; drawSup(); };
+    var te = $('#spTest'); if(te) te.onclick = function(){ var r = $('#spTr'); r.textContent = 'Se testează…'; setTimeout(function(){ r.textContent = f.st === 'val' ? 'Simulare: cheia e primită, operatorul încă validează integrarea' : 'Simulare: conexiune reușită'; }, 700); };
+    var ct = $('#spCt'); if(ct) ct.onchange = function(){ f.c = this.value; };
+    $('#spOn').onclick = function(){ f.on = f.on ? 0 : 1; drawSup(); toast(f.on ? 'Furnizor reactivat' : 'Furnizor dezactivat: nu mai apare în căutări'); };
+    $('#spDel').onclick = function(){ $('#spDelC').hidden = false; };
+    $('#spDelN').onclick = function(){ $('#spDelC').hidden = true; };
+    $('#spDelY').onclick = function(){ SUP.splice(spSel, 1); spSel = 0; drawSup(); toast('Furnizor șters'); };
+  }
+  function spPickH(){ var v = $('#spPick').value, c = CAT[+v]; $('#spMan').hidden = v !== 'm';
+    $('#spPickH').textContent = v === 'm' ? 'Îl ții pentru evidență; nu apare în căutările automate.' : v === 'r' ? 'Trimitem cererea la Globio. Un furnizor nou are nevoie de o integrare construită de platformă.' : c && !c.ready ? 'Integrarea e în lucru la Globio. Îl poți adăuga acum și pui cheia când e gata.' : 'După adăugare pui cheia primită de la furnizor.'; }
+  $('#spAdd').onclick = function(){
+    var have = SUP.map(function(f){ return f.n; });
+    $('#spPick').innerHTML = CAT.map(function(c, k){ return have.indexOf(c.n) > -1 ? '' : '<option value="' + k + '">' + esc(c.n) + ' · ' + esc(c.sys) + (c.ready ? '' : ' (integrare în lucru)') + '</option>'; }).join('') +
+      '<option value="m">Furnizor fără integrare (manual)</option><option value="r">Nu e în listă: cere integrarea la Globio</option>';
+    $('#spN').value = ''; $('#spC').value = ''; spPickH(); $('#spDlg').hidden = false;
+  };
+  $('#spPick').onchange = spPickH;
+  $('#spNo').onclick = function(){ $('#spDlg').hidden = true; };
+  $('#spYes').onclick = function(){
+    var v = $('#spPick').value;
+    if(v === 'r'){ $('#spDlg').hidden = true; toast('Schiță: cererea de integrare pleacă la Globio'); return; }
+    if(v === 'm'){ var n = $('#spN').value.trim(); if(!n){ toast('Scrie numele furnizorului'); return; } SUP.push({n:n, sys:'', api:0, st:'man', key:0, on:1, srch:0, c:$('#spC').value.trim()}); }
+    else { var c = CAT[+v]; SUP.push({n:c.n, sys:c.sys, api:1, st:'nokey', key:0, on:1, srch:0, c:''}); }
+    spSel = SUP.length - 1; $('#spDlg').hidden = true; drawSup(); toast('Furnizor adăugat');
+  };
+
   var VIEWS = ['cereri','cerere','rezervari','notificari','grupuri','oferte','setari'];
   function route(){
     var parts = (location.hash || '#/cereri').replace('#/', '').split('/'), k = parts[0];
@@ -712,7 +785,7 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
-  drawAs(); drawTeam(); counts(); drawFilters(); drawList(); drawNot(); route();
+  drawAs(); drawTeam(); drawSup(); counts(); drawFilters(); drawList(); drawNot(); route();
 })();
 </script>
 </body>

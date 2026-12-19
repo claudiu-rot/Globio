@@ -7,7 +7,9 @@ Platformă B2B2C pentru agenții de turism, cu agent AI, integrată cu API-ul Me
 - `admin/index.html` – pagina de admin a agenției (pe domeniul agenției: `/admin`). Cereri, notificări, vacanțe de grup, oferte speciale, setări. Schiță cu date de exemplu.
 - `index.html` – pagina turistului (glob cu relief, benzi cu locuri și oferte, formular „Cere o ofertă”), brand „Attitude Travel”.
 
-Pentru test local: deschide `index.html` în browser (are nevoie de internet pentru d3, hărți și fonturi).
+- `relief/` – harta cu relief a globului (imagini WebP: una mică pentru tot globul, bucăți cu detaliu aduse doar la zoom). Cum s-a făcut: `tools/relief/`.
+
+Pentru test local: pornește un server în folder (`python3 -m http.server`) și deschide `http://localhost:8000/`. Deschis direct ca fișier, relieful nu apare (browserul nu dă voie la imagini locale în WebGL). Are nevoie de internet pentru d3, hărți și fonturi.
 
 ## Reguli
 - Platforma nu rezervă nimic fără acordul agentului; butonul „Rezervă” doar notifică agentul.

@@ -335,7 +335,7 @@
           <button type="button" id="zout" aria-label="Depărtează">−</button>
         </div>
       </div>
-      <p class="hint" id="hint">Trage ca să rotești globul. Rotița mouse-ului sau două degete fac zoom; stațiunile apar pe măsură ce te apropii.</p>
+      <p class="hint" id="hint">Trage ca să rotești globul. Rotița mouse-ului sau două degete fac zoom; stațiunile apar pe măsură ce te apropii. Click pe o țară alege tot ce are oferte în ea.</p>
       <p class="hint" id="mapErr" hidden>Harta nu s-a încărcat, probabil din cauza conexiunii. Poți alege destinația din listă sau din căutare.</p>
       <div class="chips" id="chips" role="group" aria-label="Zone"></div>
     </div>
@@ -529,12 +529,27 @@
     SCV:[47.69,26.35], BCM:[46.52,26.91], CRA:[44.32,23.89], OMR:[47.025,21.9], TGM:[46.47,24.41]};
   var TAGS = ['All inclusive', 'Prima linie la plajă', 'Liniștit', 'Potrivit pentru copii', 'Cu piscină'];
 
+  // codul numeric ISO al țării fiecărei zone (așa sunt numite țările în harta world-atlas)
+  var ISO = {'Egipt':'818', 'Grecia':'300', 'Turcia':'792', 'Bulgaria':'100', 'Spania':'724', 'Portugalia':'620', 'Italia':'380',
+    'Croația':'191', 'Cipru':'196', 'Emiratele Arabe Unite':'784', 'Tanzania':'834', 'Maldive':'462', 'Thailanda':'764'};
+  // cod numeric -> cod din două litere, pentru numele țărilor în română (Intl.DisplayNames)
+  var A2 = {}, A2S = '004AF008AL010AQ012DZ016AS020AD024AO028AG031AZ032AR036AU040AT044BS048BH050BD051AM052BB056BE060BM064BT068BO070BA072BW076BR084BZ086IO090SB092VG096BN100BG104MM108BI112BY116KH120CM124CA132CV136KY140CF144LK148TD152CL156CN158TW170CO174KM178CG180CD184CK188CR191HR192CU196CY203CZ204BJ208DK212DM214DO218EC222SV226GQ231ET232ER233EE234FO238FK239GS242FJ246FI248AX250FR258PF260TF262DJ266GA268GE270GM275PS276DE288GH296KI300GR304GL308GD316GU320GT324GN328GY332HT334HM336VA340HN344HK348HU352IS356IN360ID364IR368IQ372IE376IL380IT384CI388JM392JP398KZ400JO404KE408KP410KR414KW417KG418LA422LB426LS428LV430LR434LY438LI440LT442LU446MO450MG454MW458MY462MV466ML470MT478MR480MU484MX492MC496MN498MD499ME500MS504MA508MZ512OM516NA520NR524NP528NL531CW533AW534SX540NC548VU554NZ558NI562NE566NG570NU574NF578NO580MP583FM584MH585PW586PK591PA598PG600PY604PE608PH612PN616PL620PT624GW626TL630PR634QA642RO643RU646RW652BL654SH659KN660AI662LC663MF666PM670VC674SM678ST682SA686SN688RS690SC694SL702SG703SK704VN705SI706SO710ZA716ZW724ES728SS729SD732EH740SR748SZ752SE756CH760SY762TJ764TH768TG776TO780TT784AE788TN792TR795TM796TC800UG804UA807MK818EG826GB831GG832JE833IM834TZ840US850VI854BF858UY860UZ862VE876WF882WS887YE894ZM';
+  for(var ii = 0; ii < A2S.length; ii += 5) A2[A2S.substr(ii, 3)] = A2S.substr(ii + 3, 2);
+  var roNames = null; try { roNames = new Intl.DisplayNames(['ro'], {type:'region'}); } catch(e){}
+  var ISO_NAME = {}; Object.keys(ISO).forEach(function(k){ ISO_NAME[ISO[k]] = k; });
+  function countryName(f){
+    if(ISO_NAME[f.id]) return ISO_NAME[f.id];
+    try { if(roNames && A2[f.id]) return roNames.of(A2[f.id]); } catch(e){}
+    return f.properties.name;
+  }
+
   var ALL = [], BYID = {};
   AREAS.forEach(function(a){
-    var ad = {id:a.id, kind:'area', name:a.name, country:a.country, chip:a.chip, lat:a.lat, lon:a.lon, zoom:a.zoom, zmin:0, area:a.id};
+    a.iso = ISO[a.country];
+    var ad = {id:a.id, kind:'area', name:a.name, country:a.country, iso:a.iso, chip:a.chip, lat:a.lat, lon:a.lon, zoom:a.zoom, zmin:0, area:a.id};
     ALL.push(ad); BYID[a.id] = ad;
     a.resorts.forEach(function(r, i){
-      var rd = {id:a.id + ':' + i, kind:'resort', name:r[0], country:a.country, areaName:a.name, lat:r[1], lon:r[2], zmin:r[3], area:a.id};
+      var rd = {id:a.id + ':' + i, kind:'resort', name:r[0], country:a.country, iso:a.iso, areaName:a.name, lat:r[1], lon:r[2], zmin:r[3], area:a.id};
       ALL.push(rd); BYID[rd.id] = rd;
     });
   });
@@ -543,7 +558,7 @@
     if(d.kind === 'resort') return d.areaName === d.country ? d.country : d.areaName + ', ' + d.country;
     return d.country !== d.name ? d.country : '';
   }
-  function label(d){ var w = where(d); return w ? d.name + ', ' + w : d.name; }
+  function label(d){ if(d.kind === 'country') return d.name + ' (toată țara)'; var w = where(d); return w ? d.name + ', ' + w : d.name; }
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
   function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
   function fold(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
@@ -561,7 +576,12 @@
   function renderDest(){
     var box = document.getElementById('destBox');
     box.textContent = '';
-    if(!sel){ box.classList.remove('on'); box.appendChild(el('p', '', 'Alege o destinație pe glob, din căutare sau din lista de destinații.')); return; }
+    if(!sel){
+      box.classList.remove('on');
+      box.appendChild(el('p', '', selC && !selHasOffers() ? 'În ' + selCName + ' nu avem încă oferte. Alege altă țară sau scrie destinația la preferințe și o caută agentul.'
+        : 'Alege o destinație pe glob, din căutare sau din lista de destinații.'));
+      return;
+    }
     box.classList.add('on');
     var pc = el('div', 'postcard');
     var st = el('div', 'stamp'); st.setAttribute('aria-hidden', 'true');
@@ -571,8 +591,26 @@
     inner.appendChild(document.createTextNode(Math.abs(sel.lon).toFixed(0) + '°' + (sel.lon >= 0 ? 'E' : 'V')));
     st.appendChild(inner); pc.appendChild(st);
     var tx = el('div'); tx.appendChild(el('p', 'pc-name', sel.name));
-    var w = where(sel); if(w) tx.appendChild(el('p', 'pc-meta', w));
+    var w = sel.kind === 'country' ? countSel(sel) : where(sel); if(w) tx.appendChild(el('p', 'pc-meta', w));
     pc.appendChild(tx); box.appendChild(pc);
+
+    if(sel.kind === 'country'){
+      var cs = el('div', 'pc-resorts');
+      cs.setAttribute('role', 'group'); cs.setAttribute('aria-label', 'Restrânge la o zonă sau stațiune');
+      var tot = el('button', '', 'Toată țara'); tot.type = 'button'; tot.setAttribute('aria-pressed', 'true'); cs.appendChild(tot);
+      sel.areas.forEach(function(a){
+        var b = el('button', '', a.name); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function(){ select(BYID[a.id], {keepFocus:true}); });
+        cs.appendChild(b);
+        a.resorts.forEach(function(r, i){
+          var b2 = el('button', '', r[0]); b2.type = 'button'; b2.setAttribute('aria-pressed', 'false');
+          b2.addEventListener('click', function(){ select(BYID[a.id + ':' + i], {keepFocus:true}); });
+          cs.appendChild(b2);
+        });
+      });
+      box.appendChild(cs);
+      return;
+    }
 
     var a = areaOf(sel), rs = el('div', 'pc-resorts');
     rs.setAttribute('role', 'group'); rs.setAttribute('aria-label', 'Restrânge la o stațiune');
@@ -591,8 +629,11 @@
 
   function select(d, o){
     if(!d) return;
-    var prev = sel; sel = d; userTouched = true;
-    Array.prototype.forEach.call(chipsEl.children, function(c){ c.setAttribute('aria-pressed', c.dataset.id === d.area ? 'true' : 'false'); });
+    var prev = sel; sel = d; userTouched = true; selC = d.iso || null; selCName = d.country;
+    Array.prototype.forEach.call(chipsEl.children, function(c){
+      var on = d.kind === 'country' ? d.areas.some(function(a){ return a.id === c.dataset.id; }) : c.dataset.id === d.area;
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     renderDest();
     if(o && o.keepFocus){
       var btns = document.querySelectorAll('.pc-resorts button');
@@ -600,6 +641,46 @@
     }
     var z = clamp(d.kind === 'area' ? d.zoom : Math.max(zoomT, 6), 1, ZMAX);
     fly(d, z, !prev || prev.area !== d.area);
+  }
+
+  // ---------- țări: contur la trecerea cu mouse-ul, click = tot ce are oferte în țară ----------
+  var selC = null, selCName = '';
+  function selHasOffers(){ return AREAS.some(function(a){ return a.iso === selC; }); }
+  function countSel(d){
+    var n = 0; d.areas.forEach(function(a){ n += a.resorts.length; });
+    var z = d.areas.length === 1 ? d.areas[0].name : d.areas.length + ' zone';
+    return z + ', ' + n + (n === 1 ? ' stațiune' : ' stațiuni') + ' cu oferte';
+  }
+  function selectCountry(f){
+    var name = countryName(f), areas = AREAS.filter(function(a){ return a.iso === f.id; });
+    if(!areas.length){
+      sel = null; selC = f.id; selCName = name; userTouched = true;
+      Array.prototype.forEach.call(chipsEl.children, function(c){ c.setAttribute('aria-pressed', 'false'); });
+      renderDest(); return;
+    }
+    // vederea: centrul țării și un zoom care o cuprinde (zonele cu oferte intră în calcul, pentru insule)
+    var b = f.bounds, lon = f.center[0], lat = f.center[1];
+    var w = Math.abs(shortDiff(b[1][0], b[0][0])) * Math.cos(lat * D2R), h = b[1][1] - b[0][1];
+    var z = clamp(0.75 / (0.43 * Math.max(w, h, 1.5) * D2R), 1, 10);
+    var d = {id:'c:' + f.id, kind:'country', name:name, country:name, iso:f.id, lat:lat, lon:lon, zoom:z, areas:areas};
+    select(d);
+  }
+  function countryAt(px, py){
+    var data = data50 || data110; if(!data) return null;
+    var g = geoAt(px, py); if(!g) return null;
+    var pt = [((g.lon + 180) % 360 + 360) % 360 - 180, g.lat];
+    for(var i = 0; i < data.countries.length; i++){
+      var f = data.countries[i], b = f.bounds;
+      if(pt[1] < b[0][1] || pt[1] > b[1][1]) continue;
+      if(b[0][0] <= b[1][0] ? (pt[0] < b[0][0] || pt[0] > b[1][0]) : (pt[0] < b[0][0] && pt[0] > b[1][0])) continue;
+      if(d3.geoContains(f, pt)) return f;
+    }
+    return null;
+  }
+  function countryById(id){
+    var data = data50 || data110; if(!data || !id) return null;
+    for(var i = 0; i < data.countries.length; i++) if(data.countries[i].id === id) return data.countries[i];
+    return null;
   }
 
   // ---------- căutare ----------
@@ -646,12 +727,15 @@
   var lon0 = reduce ? 24 : -40, tilt = 0.6, zoom = reduce ? 1 : 0.86, zoomT = 1, anim = null, flight = null;
   var arcP = 1, arcAnim = null, userTouched = false;
   var dragging = false, moved = 0, lx = 0, ly = 0, hover = null, pins = [];
+  var hoverC = null, mouse = null, hoverView = '';
   var ptrs = {}, pinch = null, mapKey = '', lastT = 0, lastView = '', lastMove = 0;
   var FONT = '"Figtree Variable",Figtree,system-ui,sans-serif';
 
   var mapReady = false, proj = null, path = null, grat = null, data110 = null, data50 = null;
   function prep(t){
-    return { land: topojson.feature(t, t.objects.land),
+    var cs = topojson.feature(t, t.objects.countries).features;
+    cs.forEach(function(f){ f.bounds = d3.geoBounds(f); f.center = d3.geoCentroid(f); });
+    return { land: topojson.feature(t, t.objects.land), countries: cs,
       borders: topojson.mesh(t, t.objects.countries, function(a, b){ return a !== b; }) };
   }
   function loadMap(){
@@ -875,6 +959,27 @@
     c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,255,255,.75)'; circle(c, cx, cy, R); c.stroke();
   }
 
+  // țara aleasă (magenta, rămâne până la alt click) și țara de sub mouse (contur închis)
+  var cpath = null;
+  function drawCountries(){
+    if(!mapReady) return;
+    if(!cpath) cpath = d3.geoPath(proj, ctx);
+    var fs = countryById(selC), fh = hoverC && hoverC !== fs ? hoverC : null;
+    ctx.save(); ctx.beginPath(); circle(ctx, W/2, H/2, radius()); ctx.clip();
+    if(fs){
+      ctx.beginPath(); cpath(fs);
+      ctx.fillStyle = 'rgba(227,28,121,.16)'; ctx.fill();
+      ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#E31C79'; ctx.stroke();
+    }
+    if(fh){
+      ctx.beginPath(); cpath(fh);
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill();
+      ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(14,52,64,.85)'; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawArc(R, cx, cy){
     if(!sel || !airport || arcP <= 0 || !window.d3) return;
     var a = AIRPORTS[airport], A = [a[1], a[0]], B = [sel.lon, sel.lat];
@@ -911,12 +1016,17 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(mc, 0, 0, W, H);
+    // după zbor sau zoom, țara de sub mouse se schimbă și fără mișcarea mouse-ului
+    var hv = lon0.toFixed(2) + tilt.toFixed(3) + zoom.toFixed(3);
+    if(mouse && !dragging && hv !== hoverView){ hoverView = hv; hoverC = countryAt(mouse.x, mouse.y); }
+    drawCountries();
     drawArc(R, cx, cy);
 
     pins = [];
     ALL.forEach(function(d){
-      var isSel = sel && sel.id === d.id;
-      var a = isSel ? 1 : (d.kind === 'area' ? clamp((6.5 - zoom) / 2.5, 0, 1) : clamp((zoom - d.zmin + 1) / 1.5, 0, 1));
+      var isSel = sel && (sel.id === d.id || (sel.kind === 'country' && d.kind === 'area' && d.iso === sel.iso));
+      var inC = sel && sel.kind === 'country' && d.iso === sel.iso;
+      var a = isSel || inC ? 1 : (d.kind === 'area' ? clamp((6.5 - zoom) / 2.5, 0, 1) : clamp((zoom - d.zmin + 1) / 1.5, 0, 1));
       if(a < 0.02) return;
       var p = project(d.lat, d.lon);
       if(p.z <= 0.05) return;
@@ -969,6 +1079,15 @@
       ctx.fillStyle = dark ? '#E31C79' : '#fff'; pill(ctx, x, y, w, 24); ctx.fill();
       ctx.fillStyle = dark ? '#fff' : '#0E3440'; ctx.fillText(c.text, c.p.sx, y + 16.5);
     });
+
+    if(hoverC && !hover && !dragging && mouse){
+      var n = AREAS.filter(function(a){ return a.iso === hoverC.id; }).length;
+      var txt = countryName(hoverC) + (n ? '' : ' · fără oferte încă');
+      ctx.font = '600 12.5px ' + FONT;
+      var tw = ctx.measureText(txt).width + 18, tx = clamp(mouse.x + 14, 4, W - tw - 4), ty = clamp(mouse.y + 14, 4, H - 28);
+      ctx.fillStyle = 'rgba(14,52,64,.9)'; pill(ctx, tx, ty, tw, 23); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, tx + 9, ty + 15.5);
+    }
   }
 
   var zreset = document.getElementById('zreset'), resetShown = false;
@@ -1013,7 +1132,7 @@
   function dist(){ var k = Object.keys(ptrs), a = ptrs[k[0]], b = ptrs[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
 
   cv.addEventListener('pointerdown', function(e){
-    var p = pos(e); ptrs[e.pointerId] = p; userTouched = true;
+    var p = pos(e); ptrs[e.pointerId] = p; userTouched = true; hoverC = null;
     cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); cv.style.cursor = ''; stopFlight();
     if(count() === 1){ dragging = true; moved = 0; lx = p.x; ly = p.y; }
     else if(count() === 2){ pinch = {d: dist(), z: zoomT}; dragging = false; moved = 99; }
@@ -1021,7 +1140,10 @@
   cv.addEventListener('pointermove', function(e){
     var p = pos(e);
     if(!ptrs[e.pointerId]){
-      if(e.pointerType === 'mouse'){ hover = nearest(p); cv.style.cursor = hover ? 'pointer' : ''; }
+      if(e.pointerType === 'mouse'){
+        hover = nearest(p); mouse = p; hoverC = countryAt(p.x, p.y);
+        cv.style.cursor = hover || hoverC ? 'pointer' : '';
+      }
       return;
     }
     ptrs[e.pointerId] = p;
@@ -1039,7 +1161,11 @@
     var n = count();
     if(n === 0){
       cv.classList.remove('drag');
-      if(allowClick && dragging && moved < 6){ var d = nearest(pos(e)); if(d) select(d); }
+      if(allowClick && dragging && moved < 6){
+        var pp = pos(e), d = nearest(pp);
+        if(d) select(d);
+        else { var f = countryAt(pp.x, pp.y); if(f) selectCountry(f); }
+      }
       dragging = false; pinch = null;
     } else if(n === 1){
       pinch = null; var k = Object.keys(ptrs)[0]; lx = ptrs[k].x; ly = ptrs[k].y; dragging = true; moved = 99;
@@ -1047,7 +1173,7 @@
   }
   cv.addEventListener('pointerup', function(e){ release(e, true); });
   cv.addEventListener('pointercancel', function(e){ release(e, false); });
-  cv.addEventListener('pointerleave', function(){ hover = null; });
+  cv.addEventListener('pointerleave', function(){ hover = null; hoverC = null; mouse = null; });
 
   cv.addEventListener('wheel', function(e){
     e.preventDefault(); stopFlight(); userTouched = true;

@@ -41,6 +41,33 @@
   .btn-google svg{width:18px; height:18px}
   .btn-google[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
   @media (max-width:760px){ .top nav{display:none} .top{justify-content:space-between; padding:14px 18px} }
+  /* cont turist */
+  .top .acts{display:flex; gap:8px; align-items:center}
+  .btn-acc{display:inline-flex; align-items:center; gap:8px; background:var(--ink); color:#fff; border:1px solid var(--ink); border-radius:999px;
+    padding:9px 16px 9px 12px; font-weight:600; font-size:.92rem; cursor:pointer; text-decoration:none}
+  .btn-acc:hover{background:#082630}
+  .btn-acc svg{width:18px; height:18px}
+  @media (max-width:520px){ .btn-acc .t-long, .btn-google #loginTxt{display:none} .btn-google, .btn-acc{padding:9px 11px} }
+  dialog.acc{border:0; border-radius:20px; padding:0; width:min(420px, calc(100vw - 24px)); color:var(--ink); background:#fff; box-shadow:0 30px 80px rgba(14,52,64,.4)}
+  dialog.acc::backdrop{background:rgba(14,52,64,.5)}
+  .acc form{padding:22px 24px 22px}
+  .acc h3{margin:0 0 4px; font-family:var(--display); font-size:1.4rem; letter-spacing:-.01em}
+  .acc .sub{margin:0 0 16px; color:var(--ink-2); font-size:.93rem}
+  .acc label{display:block; font-weight:600; font-size:.9rem; margin:12px 0 6px}
+  .acc input[type=email], .acc input[type=password], .acc input[type=text]{width:100%; height:46px; border:1px solid var(--line); border-radius:12px; padding:0 14px; background:#fff}
+  .acc input:focus{outline:none; border-color:var(--magenta); box-shadow:0 0 0 4px rgba(227,28,121,.14)}
+  .acc .row{display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:.9rem}
+  .acc .row label{margin:0; font-weight:500; display:flex; gap:8px; align-items:center}
+  .acc .row input{accent-color:var(--magenta)}
+  .acc .lnk{border:0; background:none; padding:0; color:var(--magenta-deep); font-weight:600; cursor:pointer; text-decoration:underline; font-size:.9rem}
+  .acc .or{display:flex; align-items:center; gap:10px; color:var(--ink-3); font-size:.85rem; margin:16px 0 12px}
+  .acc .or::before, .acc .or::after{content:''; flex:1; height:1px; background:var(--line)}
+  .acc .alt{display:grid; gap:8px}
+  .acc .alt button{height:44px; border:1px solid var(--line); background:#fff; border-radius:12px; font-weight:600; cursor:pointer}
+  .acc .alt button:hover{border-color:var(--ink-3)}
+  .acc .x{position:absolute; top:10px; right:10px}
+  .acc .foot{margin:14px 0 0; text-align:center; font-size:.9rem; color:var(--ink-2)}
+  .acc .ok{background:var(--paper); border-radius:12px; padding:12px 14px; font-size:.92rem; margin-top:12px}
 
   /* hero */
   .hero{max-width:1280px; margin:0 auto; padding:12px 28px 72px; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(360px,.75fr); gap:48px; align-items:start}
@@ -302,10 +329,16 @@
 <header class="top">
   <a href="#" aria-label="Attitude Travel, pagina de început"><span class="logo" aria-hidden="true"></span></a>
   <nav aria-label="Principal"><a href="#destinatii">Destinații</a><a href="#cum">Cum funcționează</a></nav>
+  <div class="acts">
   <button class="btn-google" id="login" type="button" aria-pressed="false">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
     <span id="loginTxt">Intră cu Google</span>
   </button>
+  <a class="btn-acc" id="accBtn" href="cont/" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+    <span id="accTxt">Intră în cont</span>
+  </a>
+  </div>
 </header>
 
 <div class="bands-head"><span class="bt">Locuri în care te trimitem</span><button class="motion" id="motion" type="button" aria-pressed="false">Oprește mișcarea</button></div>
@@ -480,7 +513,7 @@
 <footer>
   <div class="in">
     <span class="logo" aria-hidden="true"></span>
-    <p>Schiță de pagină: formularul nu trimite nimic și autentificarea cu Google e simulată. Platforma din spate: Globio. Harta: Natural Earth, prin world-atlas; relief: Mapzen Terrain Tiles (SRTM, GMTED, ETOPO1).</p>
+    <p>Schiță de pagină: formularul nu trimite nimic și autentificarea (Google sau cont cu parolă) e simulată. Platforma din spate: Globio. Harta: Natural Earth, prin world-atlas; relief: Mapzen Terrain Tiles (SRTM, GMTED, ETOPO1).</p>
   </div>
 </footer>
 
@@ -1435,6 +1468,95 @@
     mb.setAttribute('aria-pressed', on ? 'true' : 'false');
     mb.textContent = on ? 'Pornește mișcarea' : 'Oprește mișcarea';
   });
+})();
+</script>
+<dialog class="acc" id="accDlg" aria-labelledby="accTitle">
+  <button type="button" class="f-x x" id="accClose" aria-label="Închide">&times;</button>
+  <!-- Formular adevărat, trimis către pagina contului: așa browserul îl recunoaște ca login și oferă să salveze parola.
+       Câmpurile n-au atributul name, deci nu ajung în adresă. În varianta reală: POST către serverul platformei. -->
+  <form id="accForm" action="cont/" method="get" novalidate>
+    <h3 id="accTitle">Intră în contul tău</h3>
+    <p class="sub" id="accSub">Vezi rezervările, istoricul și setările tale la Attitude Travel.</p>
+    <div id="accNameRow" hidden>
+      <label for="accName">Nume și prenume</label>
+      <input type="text" id="accName" autocomplete="name">
+    </div>
+    <label for="accEmail">Email</label>
+    <input type="email" id="accEmail" autocomplete="username" inputmode="email" required>
+    <label for="accPass">Parolă</label>
+    <input type="password" id="accPass" autocomplete="current-password" required minlength="8">
+    <div class="row" id="accRow">
+      <label><input type="checkbox" id="accKeep" checked> Ține-mă minte</label>
+      <button type="button" class="lnk" id="accForgot">Ai uitat parola?</button>
+    </div>
+    <p class="err" id="accErr" role="alert"></p>
+    <button type="submit" class="btn-primary" id="accSubmit">Intră în cont</button>
+    <p class="ok" id="accSent" hidden></p>
+    <div class="or">sau</div>
+    <div class="alt">
+      <button type="button" id="accGoogle">Continuă cu Google</button>
+      <button type="button" id="accMagic">Trimite-mi un link de intrare pe email</button>
+    </div>
+    <p class="foot" id="accFoot">Nu ai cont? <button type="button" class="lnk" id="accMode">Creează unul</button></p>
+  </form>
+</dialog>
+<script>
+(function(){
+  var KEY = 'globio_turist';
+  function me(){ try{ return JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY)); }catch(e){ return null; } }
+  var btn = document.getElementById('accBtn'), txt = document.getElementById('accTxt'),
+      dlg = document.getElementById('accDlg'), form = document.getElementById('accForm'),
+      email = document.getElementById('accEmail'), pass = document.getElementById('accPass'),
+      name = document.getElementById('accName'), err = document.getElementById('accErr'),
+      sent = document.getElementById('accSent'), reg = false;
+  if(!btn || !dlg) return;
+  function paint(){ var u = me(); txt.textContent = u ? 'Contul meu' : 'Intră în cont'; btn.setAttribute('aria-haspopup', u ? 'false' : 'dialog'); }
+  paint();
+  btn.addEventListener('click', function(e){
+    if(me()) return;                       // conectat: linkul duce direct în cont
+    e.preventDefault(); err.textContent = ''; sent.hidden = true; dlg.showModal(); email.focus();
+  });
+  document.getElementById('accClose').addEventListener('click', function(){ dlg.close(); });
+  dlg.addEventListener('click', function(e){ if(e.target === dlg) dlg.close(); });
+  function setMode(r){
+    reg = r;
+    document.getElementById('accTitle').textContent = r ? 'Creează-ți cont' : 'Intră în contul tău';
+    document.getElementById('accSub').textContent = r ? 'Cu un cont îți vezi cererile, ofertele și rezervările într-un singur loc.' : 'Vezi rezervările, istoricul și setările tale la Attitude Travel.';
+    document.getElementById('accNameRow').hidden = !r;
+    document.getElementById('accRow').hidden = r;
+    pass.setAttribute('autocomplete', r ? 'new-password' : 'current-password');
+    document.getElementById('accSubmit').textContent = r ? 'Creează contul' : 'Intră în cont';
+    document.getElementById('accFoot').firstChild.textContent = r ? 'Ai deja cont? ' : 'Nu ai cont? ';
+    document.getElementById('accMode').textContent = r ? 'Intră în cont' : 'Creează unul';
+    err.textContent = '';
+  }
+  document.getElementById('accMode').addEventListener('click', function(){ setMode(!reg); });
+  function okEmail(){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim()); }
+  function linkSent(what){
+    if(!okEmail()){ err.textContent = 'Scrie adresa de email, ca să știm unde trimitem linkul.'; email.focus(); return; }
+    err.textContent = ''; sent.hidden = false;
+    sent.textContent = what + ' ' + email.value.trim() + '. (În schiță nu se trimite nimic.)';
+  }
+  document.getElementById('accForgot').addEventListener('click', function(){ linkSent('Ți-am trimis un link pentru parolă nouă la'); });
+  document.getElementById('accMagic').addEventListener('click', function(){ linkSent('Ți-am trimis un link de intrare la'); });
+  document.getElementById('accGoogle').addEventListener('click', function(){
+    save({email:'turist@gmail.com', name:'Andreea Popescu', via:'google'}, true);
+    location.href = 'cont/';
+  });
+  function save(u, keep){
+    var v = JSON.stringify(u);
+    (keep ? localStorage : sessionStorage).setItem(KEY, v);
+  }
+  form.addEventListener('submit', function(e){
+    err.textContent = '';
+    if(reg && name.value.trim().length < 3){ e.preventDefault(); err.textContent = 'Scrie numele tău.'; name.focus(); return; }
+    if(!okEmail()){ e.preventDefault(); err.textContent = 'Adresa de email nu pare corectă.'; email.focus(); return; }
+    if(pass.value.length < 8){ e.preventDefault(); err.textContent = 'Parola are cel puțin 8 caractere.'; pass.focus(); return; }
+    // Schiță: orice email și parolă de minim 8 caractere intră. Formularul pleacă normal spre cont/,
+    // iar browserul oferă să salveze datele (și le completează singur data viitoare).
+    save({email: email.value.trim(), name: reg ? name.value.trim() : '', via:'parola'}, reg || document.getElementById('accKeep').checked);
+  });
+  window.addEventListener('pageshow', paint);
 })();
 </script>
 <dialog class="filters" id="filtersDlg" aria-labelledby="fTitle">

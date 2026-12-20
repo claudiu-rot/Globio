@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Contul meu · Attitude Travel</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css">
+<style>
+  :root{
+    --paper:#F2F7F6; --white:#fff; --ink:#0E3440; --ink-2:#4A6770; --ink-3:#58727A;
+    --line:#D6E4E3; --line-2:#E6EFEE;
+    --magenta:#E31C79; --magenta-deep:#B5105D; --magenta-soft:#FDE8F1;
+    --display:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,sans-serif;
+    --body:"Figtree Variable","Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --shadow:0 1px 2px rgba(14,52,64,.06),0 12px 32px -12px rgba(14,52,64,.18);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit; color:inherit}
+  a{color:inherit}
+  [hidden]{display:none !important}
+  :focus-visible{outline:2px solid var(--magenta); outline-offset:2px}
+  .logo{display:block; width:104px; height:52px; background:var(--magenta); -webkit-mask:var(--logo) center/contain no-repeat; mask:var(--logo) center/contain no-repeat}
+  .mut{color:var(--ink-2)}
+
+  .top{max-width:1080px; margin:0 auto; padding:18px 28px; display:flex; align-items:center; gap:24px}
+  .back{text-decoration:none; color:var(--ink-2); font-weight:500}
+  .back:hover{color:var(--ink)}
+  .who{margin-left:auto; display:flex; align-items:center; gap:10px}
+  .av{width:36px; height:36px; border-radius:50%; background:var(--magenta); color:#fff; display:grid; place-items:center; font-weight:700}
+  .nm{font-weight:600}
+  .out{border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px; font-weight:600; font-size:.88rem; cursor:pointer}
+  .out:hover{border-color:var(--ink-3)}
+  @media (max-width:640px){ .top{padding:14px 18px; gap:12px} .back{display:none} .nm{display:none} }
+
+  .card{background:#fff; border:1px solid var(--line-2); border-radius:20px; box-shadow:var(--shadow)}
+  .btn{display:inline-flex; align-items:center; justify-content:center; height:50px; padding:0 24px; border:0; border-radius:14px; background:var(--magenta); color:#fff; font-weight:700; cursor:pointer; text-decoration:none}
+  .btn:hover{background:var(--magenta-deep)}
+  .btn.sm{height:40px; padding:0 16px; border-radius:11px; font-size:.9rem}
+  .btn.ghost{background:#fff; color:var(--ink); border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--ink-3); background:#fff}
+  .btn.warn{background:#fff; color:#B42318; border:1px solid #F1C4BF}
+  .err{color:#C42B2B; font-size:.92rem; min-height:1.3em; margin:10px 0 0; font-weight:500}
+  label{display:block; font-weight:600; font-size:.9rem; margin:14px 0 6px}
+  input[type=email], input[type=password], input[type=text], input[type=tel], select{width:100%; height:46px; border:1px solid var(--line); border-radius:12px; padding:0 14px; background:#fff}
+  input:focus, select:focus{outline:none; border-color:var(--magenta); box-shadow:0 0 0 4px rgba(227,28,121,.14)}
+  .chk{display:flex; gap:10px; align-items:center; font-weight:500; margin:10px 0 0}
+  .chk input{accent-color:var(--magenta); width:17px; height:17px; flex:none}
+  .chk:has(input:disabled){color:var(--ink-3)}
+
+  .gate{max-width:440px; margin:40px auto 80px; padding:0 18px}
+  .login{padding:28px}
+  .login h1{font-family:var(--display); font-size:1.7rem; margin:0 0 4px; letter-spacing:-.02em}
+  .login .sub{margin:0 0 8px; color:var(--ink-2)}
+  .login .btn{width:100%; margin-top:6px}
+  .hint{font-size:.9rem; color:var(--ink-2); margin:16px 0 0}
+
+  .acct{max-width:1080px; margin:0 auto; padding:8px 28px 72px}
+  @media (max-width:640px){ .acct{padding:4px 18px 56px} }
+  .hello h1{font-family:var(--display); font-weight:700; font-size:clamp(2rem,4vw,3rem); letter-spacing:-.03em; margin:12px 0 6px; line-height:1}
+  .hello p{color:var(--ink-2); margin:0 0 22px; max-width:60ch}
+  .tabs{display:flex; gap:6px; border-bottom:1px solid var(--line); margin-bottom:22px; overflow-x:auto}
+  .tabs button{border:0; background:none; padding:12px 14px; font-weight:600; color:var(--ink-2); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1px; white-space:nowrap}
+  .tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--magenta)}
+  .tabs .cnt{display:inline-block; min-width:20px; height:20px; border-radius:10px; background:var(--magenta); color:#fff; font-size:.75rem; line-height:20px; text-align:center; margin-left:4px}
+  .sec{font-size:1.05rem; margin:0 0 12px}
+  .note{color:var(--ink-2); font-size:.9rem; margin:12px 0 0}
+
+  .bk{display:grid; grid-template-columns:240px 1fr; overflow:hidden}
+  @media (max-width:760px){ .bk{grid-template-columns:1fr} .bk-pic{min-height:120px} }
+  .bk-pic{position:relative; min-height:100%}
+  .bk-pic span{position:absolute; left:14px; bottom:12px; color:#fff; font-weight:700; text-shadow:0 1px 8px rgba(14,52,64,.5)}
+  .bk-body{padding:20px 22px}
+  .bk-head{display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap}
+  .bk-head h3{margin:0; font-family:var(--display); font-size:1.3rem; letter-spacing:-.01em}
+  .bk-head p{margin:2px 0 0}
+  .st{border-radius:999px; padding:5px 12px; font-size:.82rem; font-weight:700}
+  .st.ok{background:#E3F4EA; color:#11683A}
+  .facts{display:grid; grid-template-columns:auto 1fr; gap:6px 18px; margin:16px 0; font-size:.94rem}
+  .facts dt{color:var(--ink-2)} .facts dd{margin:0; font-weight:500}
+  .pay{display:flex; gap:24px; flex-wrap:wrap; background:var(--paper); border-radius:14px; padding:12px 16px}
+  .pay span{display:block; font-size:.82rem} .pay b{font-size:1.02rem} .pay .due{color:var(--magenta-deep)}
+  .bar{height:6px; background:var(--line-2); border-radius:3px; margin:10px 0 16px; overflow:hidden}
+  .bar i{display:block; height:100%; background:var(--magenta)}
+  .bk-act{display:flex; gap:8px; flex-wrap:wrap}
+
+  .filt{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px}
+  .filt button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px; font-size:.9rem; color:var(--ink-2); cursor:pointer}
+  .filt button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:#fff}
+  .tl{list-style:none; margin:0; padding:0 0 0 18px; border-left:2px solid var(--line)}
+  .tl li{position:relative; margin:0 0 16px; padding-left:18px}
+  .tl li::before{content:''; position:absolute; left:-25px; top:6px; width:12px; height:12px; border-radius:50%; background:#fff; border:3px solid var(--magenta)}
+  .tl li[data-k="vacanta"]::before{border-color:#2A8EA2}
+  .tl time{display:block; font-size:.84rem; color:var(--ink-2); font-weight:600; margin-bottom:4px}
+  .tl .card{padding:14px 16px; box-shadow:none}
+  .tl p{margin:4px 0 0; font-size:.93rem}
+  .lnk{border:0; background:none; padding:0; margin-top:8px; color:var(--magenta-deep); font-weight:600; cursor:pointer; text-decoration:underline; font-size:.9rem}
+
+  .set{padding:24px; max-width:720px}
+  .set .sec{margin-top:26px} .set .sec:first-child{margin-top:0}
+  .g2{display:grid; grid-template-columns:1fr 1fr; gap:0 16px}
+  @media (max-width:600px){ .g2{grid-template-columns:1fr} }
+  .g2 label{margin-top:0}
+  .wa{display:flex; align-items:center; gap:8px} .wa svg{width:22px; height:22px}
+  .phone{display:grid; grid-template-columns:96px 1fr; gap:8px; max-width:360px}
+  .opts .chk{margin:8px 0 0}
+  .sign{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line-2)}
+  .sign span{display:block; font-size:.88rem}
+  .save{margin-top:10px}
+  .danger{color:#B42318}
+  .err.good{color:#11683A}
+
+  footer{max-width:1080px; margin:0 auto; padding:24px 28px 40px; color:var(--ink-3); font-size:.85rem}
+</style>
+</head>
+<body style="--logo:url(data:image/webp;base64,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)">
+<header class="top">
+  <a href="../" aria-label="Attitude Travel, înapoi la pagina de început"><span class="logo" aria-hidden="true"></span></a>
+  <a class="back" href="../">← Caută o vacanță</a>
+  <div class="who" id="who" hidden>
+    <span class="av" id="av" aria-hidden="true">A</span>
+    <span class="nm" id="whoName">Contul meu</span>
+    <button type="button" class="out" id="logout">Ieși din cont</button>
+  </div>
+</header>
+
+<!-- Acces: fără cont conectat, pagina arată doar formularul de intrare -->
+<main class="gate" id="gate" hidden>
+  <form class="card login" id="loginForm" action="./" method="get" novalidate>
+    <h1>Intră în contul tău</h1>
+    <p class="sub">Pagina asta e doar a ta: rezervări, istoric, setări.</p>
+    <label for="lEmail">Email</label>
+    <input type="email" id="lEmail" autocomplete="username" inputmode="email" required>
+    <label for="lPass">Parolă</label>
+    <input type="password" id="lPass" autocomplete="current-password" required minlength="8">
+    <label class="chk"><input type="checkbox" id="lKeep" checked> Ține-mă minte pe acest dispozitiv</label>
+    <p class="err" id="lErr" role="alert"></p>
+    <button type="submit" class="btn">Intră în cont</button>
+    <p class="hint">Nu ai cont sau intri cu Google? <a href="../">Înapoi la pagina principală</a>, butonul din dreapta sus.</p>
+  </form>
+</main>
+
+<main class="acct" id="acct" hidden>
+  <div class="hello">
+    <h1 id="hi">Bună!</h1>
+    <p>Aici găsești ce ai rezervat prin Attitude Travel, ce ai cerut până acum și cum vrei să te contactăm.</p>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Contul meu">
+    <button role="tab" id="t-rez" aria-controls="p-rez" aria-selected="true">Rezervări <span class="cnt">1</span></button>
+    <button role="tab" id="t-ist" aria-controls="p-ist" aria-selected="false" tabindex="-1">Istoric</button>
+    <button role="tab" id="t-set" aria-controls="p-set" aria-selected="false" tabindex="-1">Setări și WhatsApp</button>
+  </nav>
+
+  <!-- REZERVĂRI -->
+  <section role="tabpanel" id="p-rez" aria-labelledby="t-rez">
+    <h2 class="sec">Vacanțe viitoare</h2>
+    <article class="card bk">
+      <div class="bk-pic" style="background:linear-gradient(135deg,#2A8EA2,#7CC6CF 60%,#F1DFBC)"><span>Antalya · Turcia</span></div>
+      <div class="bk-body">
+        <div class="bk-head">
+          <div><h3>Delphin Imperial Lara 5★</h3><p class="mut">Lara, Antalya · Ultra All Inclusive</p></div>
+          <span class="st ok">Confirmată de agenție</span>
+        </div>
+        <dl class="facts">
+          <dt>Perioada</dt><dd>12 – 19 iulie 2027 · 7 nopți</dd>
+          <dt>Cine pleacă</dt><dd>2 adulți, 1 copil (7 ani)</dd>
+          <dt>Cameră</dt><dd>Family Room, vedere la grădină</dd>
+          <dt>Zbor</dt><dd>București OTP → Antalya AYT, 12 iul. 06:10 · întors 19 iul. 21:40</dd>
+          <dt>Operator</dt><dd>Cristian Tur</dd>
+          <dt>Agent</dt><dd>Ioana, Attitude Travel</dd>
+        </dl>
+        <div class="pay">
+          <div><span class="mut">Total</span><b>3.840 €</b></div>
+          <div><span class="mut">Plătit (avans)</span><b>1.150 €</b></div>
+          <div><span class="mut">Rest de plată</span><b class="due">2.690 € până la 12 iunie 2027</b></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i style="width:30%"></i></div>
+        <div class="bk-act">
+          <a class="btn sm" href="#" onclick="return false">Documente de călătorie</a>
+          <a class="btn sm ghost" href="#" onclick="return false">Scrie-i agentului pe WhatsApp</a>
+          <a class="btn sm ghost" href="#" onclick="return false">Contract și informare precontractuală</a>
+        </div>
+      </div>
+    </article>
+    <p class="note">Rezervarea o face agentul tău la operator; aici vezi doar ce a confirmat agenția. Pentru orice schimbare scrie-i agentului.</p>
+  </section>
+
+  <!-- ISTORIC -->
+  <section role="tabpanel" id="p-ist" aria-labelledby="t-ist" hidden>
+    <div class="filt" role="group" aria-label="Arată">
+      <button type="button" aria-pressed="true" data-f="all">Tot</button>
+      <button type="button" aria-pressed="false" data-f="cerere">Cereri și oferte</button>
+      <button type="button" aria-pressed="false" data-f="vacanta">Vacanțe trecute</button>
+    </div>
+    <ol class="tl" id="tl">
+      <li data-k="cerere"><time>3 dec. 2026</time><div class="card"><b>Rezervare confirmată: Delphin Imperial Lara</b><p class="mut">Ai ales oferta 2 din 3. Agenția a rezervat la operator și a confirmat.</p></div></li>
+      <li data-k="cerere"><time>28 nov. 2026</time><div class="card"><b>Ai primit 3 oferte pentru Antalya</b><p class="mut">Delphin Imperial Lara · Rixos Premium Belek · Titanic Mardan Palace. De la 3.610 €.</p><button type="button" class="lnk">Vezi ofertele</button></div></li>
+      <li data-k="cerere"><time>26 nov. 2026</time><div class="card"><b>Cerere trimisă: Antalya, iulie 2027</b><p class="mut">2 adulți + 1 copil · 7 nopți · Ultra All Inclusive · buget până la 4.000 €</p></div></li>
+      <li data-k="cerere"><time>14 oct. 2026</time><div class="card"><b>Cerere închisă: Creta, mai 2027</b><p class="mut">Ai primit 2 oferte, n-ai ales niciuna. Agenția a arhivat cererea.</p></div></li>
+      <li data-k="vacanta"><time>18 – 25 aug. 2026</time><div class="card"><b>Vacanță: Halkidiki, Grecia</b><p class="mut">Hotel Sani Asterias 4★ · 2 adulți, 1 copil · 2.960 €</p><button type="button" class="lnk">Cere din nou ceva asemănător</button></div></li>
+      <li data-k="vacanta"><time>2 – 6 mart. 2026</time><div class="card"><b>Vacanță: Viena, Austria (city break)</b><p class="mut">Hotel Motto 4★ · 2 adulți · 780 €</p></div></li>
+    </ol>
+  </section>
+
+  <!-- SETĂRI -->
+  <section role="tabpanel" id="p-set" aria-labelledby="t-set" hidden>
+    <form class="card set" id="setForm" novalidate>
+      <h2 class="sec">Date de contact</h2>
+      <div class="g2">
+        <div><label for="sName">Nume și prenume</label><input type="text" id="sName" autocomplete="name"></div>
+        <div><label for="sEmail">Email</label><input type="email" id="sEmail" autocomplete="email"></div>
+      </div>
+
+      <h2 class="sec wa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.4.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.4.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.2.5.3 0 .2 0 .9-.3 1.6-.3.7-1.6 1.3-2.2 1.3-.6.1-1.2.3-4-.8-3.4-1.4-5.5-4.9-5.7-5.1-.2-.2-1.3-1.7-1.3-3.3 0-1.6.8-2.3 1.1-2.6z"/></svg>
+        WhatsApp
+      </h2>
+      <label for="sWa">Numărul tău de WhatsApp</label>
+      <div class="phone">
+        <select id="sCc" aria-label="Prefix țară"><option>+40</option><option>+44</option><option>+49</option><option>+39</option><option>+34</option><option>+33</option><option>+1</option></select>
+        <input type="tel" id="sWa" autocomplete="tel-national" inputmode="tel" placeholder="7xx xxx xxx">
+      </div>
+      <label class="chk"><input type="checkbox" id="sWaOk"> Vreau să primesc oferte și mesaje de la agenție pe WhatsApp</label>
+      <p class="note">Conversațiile pe WhatsApp sunt între tine și Attitude Travel. Poți retrage acordul oricând, de aici.</p>
+
+      <h2 class="sec">Cum vrei să te anunțăm</h2>
+      <div class="opts">
+        <label class="chk"><input type="checkbox" checked> Oferte noi la cererile mele (email)</label>
+        <label class="chk"><input type="checkbox" checked> Schimbări la rezervare și termene de plată (email)</label>
+        <label class="chk"><input type="checkbox" id="sWaN"> Aceleași anunțuri și pe WhatsApp</label>
+        <label class="chk"><input type="checkbox"> Oferte speciale ale agenției (newsletter)</label>
+      </div>
+
+      <h2 class="sec">Intrare în cont</h2>
+      <div class="sign">
+        <div><b>Parolă</b><span class="mut" id="sPassInfo">Setată. Browserul tău o poate ține minte.</span></div>
+        <button type="button" class="btn sm ghost" id="sPass">Schimbă parola</button>
+      </div>
+      <div class="sign">
+        <div><b>Google</b><span class="mut" id="sGInfo">Neconectat</span></div>
+        <button type="button" class="btn sm ghost" id="sG">Conectează</button>
+      </div>
+
+      <p class="err" id="sMsg" role="status"></p>
+      <div class="save"><button type="submit" class="btn">Salvează</button></div>
+
+      <h2 class="sec danger">Ștergerea contului</h2>
+      <p class="note">Îți ștergem contul și datele de contact. Rezervările deja făcute rămân la agenție, cum cere legea pentru contracte și facturi.</p>
+      <button type="button" class="btn sm warn" id="sDel">Cere ștergerea contului</button>
+    </form>
+  </section>
+</main>
+
+<footer><p>Schiță de pagină: intrarea în cont e simulată în browser, datele sunt de exemplu. În varianta reală contul stă pe serverul platformei Globio, iar turistul vede doar datele lui.</p></footer>
+
+<script>
+(function(){
+  var KEY = 'globio_turist';
+  function me(){ try{ return JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY)); }catch(e){ return null; } }
+  function store(u){ var v = JSON.stringify(u); if(localStorage.getItem(KEY)) localStorage.setItem(KEY, v); else sessionStorage.setItem(KEY, v); }
+  var $ = function(id){ return document.getElementById(id); };
+  if(location.href.indexOf('?') > -1) history.replaceState(null, '', location.pathname + location.hash); // după login rămâne un „?” gol
+
+  // --- acces ---
+  $('loginForm').addEventListener('submit', function(e){
+    var em = $('lEmail').value.trim(), err = $('lErr');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ e.preventDefault(); err.textContent = 'Adresa de email nu pare corectă.'; $('lEmail').focus(); return; }
+    if($('lPass').value.length < 8){ e.preventDefault(); err.textContent = 'Parola are cel puțin 8 caractere.'; $('lPass').focus(); return; }
+    (($('lKeep').checked) ? localStorage : sessionStorage).setItem(KEY, JSON.stringify({email:em, name:'', via:'parola'}));
+    // formularul pleacă normal (fără date în adresă) și pagina se reîncarcă conectată
+  });
+  $('logout').addEventListener('click', function(){ localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); location.href = '../'; });
+
+  function nameFrom(u){
+    if(u.name) return u.name;
+    var p = u.email.split('@')[0].split(/[._-]/)[0];
+    return p.charAt(0).toUpperCase() + p.slice(1);
+  }
+  var u = me();
+  if(!u){ $('gate').hidden = false; $('lEmail').focus(); return; }
+  $('acct').hidden = false; $('who').hidden = false;
+  var nm = nameFrom(u);
+  $('whoName').textContent = nm; $('av').textContent = nm.charAt(0).toUpperCase();
+  $('hi').textContent = 'Bună, ' + nm.split(' ')[0] + '!';
+
+  // --- tab-uri (cu adresă: #rezervari, #istoric, #setari) ---
+  var TABS = [['t-rez','p-rez','rezervari'],['t-ist','p-ist','istoric'],['t-set','p-set','setari']];
+  function show(i, focus){
+    TABS.forEach(function(t, j){
+      var b = $(t[0]); b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1;
+      $(t[1]).hidden = i !== j;
+    });
+    if(focus) $(TABS[i][0]).focus();
+    history.replaceState(null, '', '#' + TABS[i][2]);
+  }
+  TABS.forEach(function(t, i){
+    $(t[0]).addEventListener('click', function(){ show(i); });
+    $(t[0]).addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); show((i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length, true); }
+    });
+  });
+  var start = TABS.findIndex(function(t){ return '#' + t[2] === location.hash; });
+  show(start < 0 ? 0 : start);
+
+  // --- istoric: filtru ---
+  var fb = document.querySelectorAll('.filt button');
+  fb.forEach(function(b){ b.addEventListener('click', function(){
+    fb.forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    document.querySelectorAll('#tl li').forEach(function(li){ li.hidden = b.dataset.f !== 'all' && li.dataset.k !== b.dataset.f; });
+  }); });
+
+  // --- setări ---
+  $('sName').value = u.name || ''; $('sEmail').value = u.email;
+  if(u.wa){ $('sCc').value = u.wa.cc; $('sWa').value = u.wa.nr; }
+  $('sWaOk').checked = !!u.waOk; $('sWaN').disabled = !u.waOk; $('sWaN').checked = !!u.waN;
+  $('sWaOk').addEventListener('change', function(){ $('sWaN').disabled = !this.checked; if(!this.checked) $('sWaN').checked = false; });
+  if(u.via === 'google'){ $('sGInfo').textContent = 'Conectat: ' + u.email; $('sG').textContent = 'Deconectează'; $('sPassInfo').textContent = 'Nesetată. Intri cu Google.'; $('sPass').textContent = 'Setează o parolă'; }
+  $('sG').addEventListener('click', function(){
+    var on = $('sG').textContent === 'Conectează';
+    $('sGInfo').textContent = on ? 'Conectat: ' + u.email : 'Neconectat'; $('sG').textContent = on ? 'Deconectează' : 'Conectează';
+  });
+  $('sPass').addEventListener('click', function(){ $('sMsg').textContent = 'Ți-am trimis pe email un link pentru parolă nouă. (Schiță: nu se trimite nimic.)'; });
+  $('sDel').addEventListener('click', function(){ $('sMsg').textContent = 'Cererea de ștergere a fost înregistrată; agenția o confirmă pe email. (Schiță.)'; });
+  $('setForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msg = $('sMsg'); msg.classList.remove('good'); var wa = $('sWa').value.replace(/[\s.-]/g, '');
+    if($('sWaOk').checked && !/^0?\d{7,12}$/.test(wa)){ msg.textContent = 'Scrie numărul de WhatsApp (doar cifre), ca să te putem contacta acolo.'; $('sWa').focus(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('sEmail').value.trim())){ msg.textContent = 'Adresa de email nu pare corectă.'; $('sEmail').focus(); return; }
+    u.name = $('sName').value.trim(); u.email = $('sEmail').value.trim();
+    u.wa = wa ? {cc: $('sCc').value, nr: $('sWa').value.trim()} : null;
+    u.waOk = $('sWaOk').checked; u.waN = $('sWaN').checked;
+    store(u);
+    nm = nameFrom(u); $('whoName').textContent = nm; $('av').textContent = nm.charAt(0).toUpperCase(); $('hi').textContent = 'Bună, ' + nm.split(' ')[0] + '!';
+    msg.textContent = 'Am salvat.'; msg.classList.add('good');
+  });
+})();
+</script>
+</body>
+</html>
